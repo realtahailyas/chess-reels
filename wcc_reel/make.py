@@ -4,9 +4,9 @@
 python3 make.py --game 12 --round vRbnvNEi            # live: poll, analyse, render at the end
 python3 make.py --game 11 --pgn games/game11.pgn       # offline: a finished PGN
 
-While the game runs it polls the Lichess broadcast every --poll seconds and analyses
-each new position with Stockfish (depth 18), so only the last moves are left when
-the result comes in. Then: story -> timeline -> music -> 4 parallel render chunks
+While the game runs it polls the Lichess broadcast every --poll seconds. When the
+result comes in it analyses the game with Stockfish (depth 18, about a minute; with
+--live-eval it analyses each move as it is played instead). Then: story -> timeline -> music -> 4 parallel render chunks
 (+ audio mix) -> loudness -> mux -> thumbnail -> contact sheet -> post text.
 
 Exit codes: 0 done, 3 still running when --max-minutes ran out (start it again), 1 error.
@@ -133,8 +133,11 @@ class Analyser:
             self.eng = None
 
 
-def follow(round_id, work, an, poll, max_minutes):
-    """Poll until the game has a result. Returns the PGN text, or None on timeout."""
+def follow(round_id, work, an, poll, max_minutes, live_eval=False):
+    """Poll until the game has a result. Returns the PGN text, or None on timeout.
+
+    With live_eval the new positions are analysed while the game runs; by default the
+    whole game is analysed once, after the result (about a minute for 70 moves)."""
     t_end = time.time() + max_minutes * 60
     last_plies = -1
     while True:
@@ -148,7 +151,8 @@ def follow(round_id, work, an, poll, max_minutes):
             res = g.headers.get("Result", "*")
             nply = len(list(g.mainline_moves()))
             if nply != last_plies:
-                an.game(g)  # analyse what is new
+                if live_eval:
+                    an.game(g)  # analyse what is new
                 last = list(g.mainline())
                 clocks = ""
                 if last:
@@ -157,7 +161,7 @@ def follow(round_id, work, an, poll, max_minutes):
                         san = b.san(mv)
                         b.push(mv)
                     clocks = f"last {(nply + 1) // 2}{'.' if nply % 2 else '...'}{san}"
-                log(f"{nply} plies analysed, result {res} {clocks}")
+                log(f"{nply} plies, result {res} {clocks}")
                 last_plies = nply
                 (work / "live.pgn").write_text(txt)
             if res in ("1-0", "0-1", "1/2-1/2"):
@@ -260,6 +264,7 @@ def main():
     ap.add_argument("--score", help="score before this game, e.g. S=6,G=5 (default: from the broadcast)")
     ap.add_argument("--label", default=None, help="header label, default 'GAME N'")
     ap.add_argument("--poll", type=int, default=20)
+    ap.add_argument("--live-eval", action="store_true", help="analyse moves while the game runs")
     ap.add_argument("--max-minutes", type=float, default=112)
     ap.add_argument("--out", default="/home/user/wcc_outputs")
     ap.add_argument("--work", default=str(ROOT / "work"))
@@ -272,7 +277,7 @@ def main():
     if a.pgn:
         txt = Path(a.pgn).read_text()
     else:
-        txt = follow(a.round, work, an, a.poll, a.max_minutes)
+        txt = follow(a.round, work, an, a.poll, a.max_minutes, a.live_eval)
         if txt is None:
             an.close()
             log(f"STILL RUNNING: game {n} not finished after {a.max_minutes:.0f} min; start make.py again")

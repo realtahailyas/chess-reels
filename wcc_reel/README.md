@@ -7,14 +7,15 @@ horizontal Stockfish eval bar, captions on the key moments, synthesized sound ef
 and a music bed. The reel ends on a result card, a match score card and a "comment 1 or
 2" vote card. It also makes a thumbnail and the Facebook post text.
 
-It can follow a game live and build everything about 3 minutes after the result.
+It can follow a game live and build everything about 4 minutes after the result
+(Stockfish runs once on the finished game, then the render).
 
 ## Run
 
 ```bash
 bash setup.sh                                          # Stockfish, FFmpeg, python-chess, cairosvg, scipy
 
-# live: poll the Lichess broadcast round, analyse every move, build when the game ends
+# live: poll the Lichess broadcast round, analyse + build when the game ends
 python3 make.py --game 12 --round vRbnvNEi
 
 # offline: a finished PGN (score before the game is read from the broadcast unless --score)
