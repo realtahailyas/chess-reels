@@ -29,13 +29,29 @@ SECTIONS = [(0.0, 90.0), (90.0, 148.0), (148.0, 172.0)]
 OUTRO = 172.0
 
 
+MEDIA_REPO = ROOT.parent.parent / "chessreel-status"
+MEDIA_BRANCH = "ccr-e6efc1e4-5i3i8g"
+MEDIA_PATH = "wcc_reel_media/wcc_bed_84bpm.mp3"
+
+
 def music_source():
     if os.environ.get("WCC_MUSIC"):
         return Path(os.environ["WCC_MUSIC"])
     for p in MUSIC_CANDIDATES:
         if p.exists():
             return p
-    sys.exit("music bed not found: set WCC_MUSIC or put it at " + str(MUSIC_CANDIDATES[0]))
+    # the private repo may be checked out on another branch: read the file from the media branch
+    dst = MUSIC_CANDIDATES[0]
+    if (MEDIA_REPO / ".git").exists():
+        subprocess.run(["git", "-C", str(MEDIA_REPO), "fetch", "-q", "origin", MEDIA_BRANCH], check=False)
+        r = subprocess.run(["git", "-C", str(MEDIA_REPO), "show", f"origin/{MEDIA_BRANCH}:{MEDIA_PATH}"],
+                           capture_output=True)
+        if r.returncode == 0 and r.stdout:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(r.stdout)
+            print("music bed taken from", MEDIA_REPO.name, MEDIA_BRANCH)
+            return dst
+    sys.exit("music bed not found: set WCC_MUSIC or put it at " + str(dst))
 
 
 def decode(path, cache):
