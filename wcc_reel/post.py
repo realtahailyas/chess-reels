@@ -1,0 +1,125 @@
+"""Facebook post text (title options, description, hashtags) for a game reel config."""
+import match as M
+
+HASHTAGS = "#Chess #Gukesh #Sindarov #WorldChessChampionship #ChessReels"
+
+
+def _n(k):
+    return M.PLAYERS[k]["name"].title()
+
+
+def _score_line(score):
+    a, b = M.SCORE_ORDER
+    return f"{_n(a)} {M.fmt_pts(score[a])} – {M.fmt_pts(score[b])} {_n(b)}"
+
+
+def write(cfg):
+    s = cfg["summary"]
+    g = cfg["game"]
+    label = cfg.get("label") or f"Game {g}"
+    w, b = s["white"], s["black"]
+    win = s["winner"]
+    after = s["score_after"]
+    st = s["state"]
+    ev = {e["kind"]: e for e in cfg["events"]}
+    tt = [e for e in cfg["events"] if e["kind"] == "time_trouble"]
+    think = ev.get("long_think")
+
+    # ---- headline facts
+    if win:
+        lose = M.other(win)
+        colour = "White" if win == w else "Black"
+        win_tt = [e for e in tt if e["who"] == win]
+        if st["kind"] == "champion":
+            hook = (f"{_n(win)} IS WORLD CHAMPION! 👑" if win == "S" else "GUKESH DEFENDS HIS WORLD TITLE! 👑")
+            titles = [f"{_n(win)} Wins {label} And The World Championship! 👑♟️",
+                      f"History in Geneva: {_n(win)} Clinches The 2026 World Title! 🏆",
+                      f"{_n(win)} Beats {_n(lose)} In {label} To Become World Champion! 🔥"]
+        elif win_tt:
+            c = win_tt[0]["clock"]
+            secs = f"{int(round(c))} SECONDS" if c < 60 else f"{int(c // 60)}:{int(c % 60):02d}"
+            hook = f"{_n(win)} had only {secs} left on his clock… and he still won. 😱"
+            titles = [f"{_n(win)} Had {secs.title()} Left… And Still Beat {_n(lose)}! 😱♟️",
+                      f"Time Trouble Thriller: {_n(win)} Wins {label} Of The World Championship 🔥",
+                      f"{_n(win)} Survives The Clock And Wins {label}! ⏱️"]
+        else:
+            before = {k: after[k] - (1 if k == win else 0) for k in after}
+            if after[win] == after[lose]:
+                verb = "LEVELS THE MATCH"
+            elif before[win] < before[lose]:
+                verb = "STRIKES BACK"
+            elif before[win] == before[lose]:
+                verb = "TAKES THE LEAD"
+            else:
+                verb = "EXTENDS HIS LEAD"
+            hook = f"{_n(win).upper()} {verb}! 🔥 {_n(win)} beats {_n(lose)} with {colour} in {s['nmoves']} moves."
+            titles = [f"{_n(win)} {verb.title()}! Wins {label} vs {_n(lose)} 🔥♟️",
+                      f"World Championship {label}: {_n(win)} Beats {_n(lose)} With {colour}! 😱",
+                      f"{s['nmoves']} Moves Of Pressure: {_n(win)} Wins {label}! ⚔️"]
+        result_line = f"{_n(w)} (White) vs {_n(b)} (Black), {cfg['result']} in {s['nmoves']} moves"
+    else:
+        hook = f"{s['nmoves']} moves, no winner: {label} ends in a draw. 🤝"
+        if st["kind"] == "champion":
+            ch = st["champion"]
+            hook = f"{_n(ch).upper()} IS WORLD CHAMPION! 👑 The draw in {label} is enough."
+            titles = [f"{_n(ch)} Clinches The World Title With A Draw! 👑♟️",
+                      f"It's Over: {_n(ch)} Is The 2026 World Chess Champion! 🏆",
+                      f"{label} Drawn, And {_n(ch)} Takes The Crown! 🔥"]
+        elif st["kind"] == "tiebreak":
+            titles = ["World Championship Goes To TIEBREAKS! 😱♟️",
+                      f"7–7! {label} Drawn, Tiebreaks Decide The Title 🔥",
+                      "One Day To Decide The World Champion ⏱️"]
+        else:
+            titles = [f"{label}: {_n(w)} vs {_n(b)} Ends In A Draw! 🤝♟️",
+                      f"World Championship {label}: {s['nmoves']}-Move Battle, No Winner 😮",
+                      f"{_score_line(after)}: The Title Race Goes On! 🔥"]
+        result_line = f"{_n(w)} (White) vs {_n(b)} (Black), ½-½ in {s['nmoves']} moves"
+
+    # ---- key moments, in game order
+    bullets = []
+    for e in cfg["events"]:
+        k = e["kind"]
+        if k == "long_think":
+            bullets.append(f"⏱️ {_n(e['who'])} spent {e['minutes']} minutes on one move ({e['move']})")
+        elif k == "time_trouble":
+            c = e["clock"]
+            left = f"{int(round(c))} seconds" if c < 60 else f"{int(c // 60)}:{int(c % 60):02d}"
+            bullets.append(f"😰 Move {e['move'].split('.')[0]}: {_n(e['who'])} down to {left} on the clock")
+        elif k == "sacrifice":
+            bullets.append(f"⚡ {_n(e['who'])} sacrificed {e['what'].lower()} ({e['move']})")
+        elif k == "queen_trade":
+            bullets.append(f"♛ {_n(e['who'])} traded queens ({e['move']})")
+        elif k in ("turning", "winning"):
+            who = e.get("beneficiary", e.get("who"))
+            bullets.append(f"📈 {e['move']}: the engine swings to {_n(who)} ({e['eval']})")
+        elif k == "missed":
+            bullets.append(f"😱 {e['move']}: {_n(e['who'])} lets his advantage slip")
+        elif k == "promotion":
+            bullets.append(f"👑 {_n(e['who'])} promotes a pawn ({e['move']})")
+        elif k == "pawn_run":
+            bullets.append(f"🏃 {_n(e['who'])}'s passed pawn runs ({e['move']})")
+        elif k == "wins_material":
+            bullets.append(f"♟️ {_n(e['who'])} wins material ({e['move']})")
+    bullets = bullets[:6]
+
+    if st["kind"] == "champion":
+        standing = f"Final score: {_score_line(after)}\n{_n(st['champion'])} reaches 7½ points and wins the title."
+        cta = "Drop a 👑 for the champion! 👇"
+        follow = "Follow for more top chess ♟️"
+    elif st["kind"] == "tiebreak":
+        standing = f"Match score: {_score_line(after)}\nLevel after 14 games: tiebreaks decide the World Champion."
+        cta = "Who wins the tiebreaks? 👇\nComment 1 for SINDAROV\nComment 2 for GUKESH"
+        follow = "Follow for the tiebreaks ♟️"
+    else:
+        left = st["games_left"]
+        standing = (f"Match score: {_score_line(after)}\n{left} game{'s' if left != 1 else ''} left. "
+                    f"First to 7½ points becomes World Champion.")
+        cta = "Who wins the title? 👇\nComment 1 for SINDAROV\nComment 2 for GUKESH"
+        follow = f"Follow for Game {g + 1} ♟️"
+
+    desc = "\n".join([hook, "", f"World Chess Championship 2026, {label} (Geneva)", result_line, ""]
+                     + bullets + ["", standing, "", cta, "", follow, "", HASHTAGS, "", M.PHOTO_CREDIT])
+    out = [f"# Facebook post: WCC 2026 {label}", "", "**Title (recommended)**", f"> {titles[0]}", "",
+           "**2 more options:**"] + [f"- {t}" for t in titles[1:]] + [
+        "", "**Description**", "```", desc, "```", "", f"**5 hashtags:** {HASHTAGS}", ""]
+    return "\n".join(out)
