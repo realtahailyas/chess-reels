@@ -104,7 +104,7 @@ def write(cfg):
 
     if st["kind"] == "champion":
         standing = f"Final score: {_score_line(after)}\n{_n(st['champion'])} reaches 7½ points and wins the title."
-        cta = "Drop a 👑 for the champion! 👇"
+        cta = "Type GG for the champion! 👑👇"
         follow = "Follow for more top chess ♟️"
     elif st["kind"] == "tiebreak":
         standing = f"Match score: {_score_line(after)}\nLevel after 14 games: tiebreaks decide the World Champion."
