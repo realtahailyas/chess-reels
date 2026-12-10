@@ -135,8 +135,15 @@ def fit_section(tr, s0, s1, target, log):
     reps = max(1, math.ceil(eb / (2 * max_loop)))
     per = max(2, int(round(eb / reps)))
     nb1, nb2 = per // 2, per - per // 2
-    sc1, ta1, L1 = tr.best_jump(s0, s0 + 3.2 + 8 + nb1 * BAR + 3.2, nb1)
-    sc2, ta2, L2 = tr.best_jump(ta1 + 6.0 - 3.2, s1, nb2)
+    j1 = tr.best_jump(s0, s0 + 3.2 + 8 + nb1 * BAR + 3.2, nb1)
+    j2 = j1 and tr.best_jump(j1[1] + 6.0 - 3.2, s1, nb2)
+    if not j2:  # section too short for two loops: repeat one loop instead
+        nb, reps = plan_single(extra_bars, max_loop)
+        sc, ta, L = tr.best_jump(s0, s1, nb)
+        log(f"section {s0:.0f}-{s1:.0f}: loop {nb} bars x{reps} at {ta:.2f}s lag {L:.3f} (score {sc:.3f})")
+        pieces = [(s0, ta + L)] + [(ta, ta + L)] * (reps - 1) + [(ta, s1)]
+        return pieces, sec + reps * L
+    (sc1, ta1, L1), (sc2, ta2, L2) = j1, j2
     log(f"section {s0:.0f}-{s1:.0f}: loops {nb1} bars at {ta1:.2f} (lag {L1:.3f}, {sc1:.2f}) "
         f"+ {nb2} bars at {ta2:.2f} (lag {L2:.3f}, {sc2:.2f}) x{reps}")
     pieces = ([(s0, ta1 + L1)] + [(ta1, ta1 + L1)] * (reps - 1)
@@ -178,6 +185,10 @@ def main():
     T_c = plies.get(mu.get("climax_ply"), tl["board_end"] * 0.85)
     T_u = max(T_u, 12.0)
     T_c = min(max(T_c, T_u + 10.0), T_e - 10.0)
+    # the 24 s climax can stretch by one loop at most: in a long ending it starts later
+    # and the urgency section takes the extra time
+    c0, c1 = SECTIONS[2]
+    T_c = max(T_c, T_e - ((c1 - c0) + (int((c1 - c0 - 6.5) / BAR) + 0.5) * BAR))
     T_u = min(T_u, T_c - 10.0)
     src = music_source()
     cache = Path(os.environ.get("WCC_CACHE", ROOT / "work/cache"))
