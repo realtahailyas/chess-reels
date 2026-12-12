@@ -1,0 +1,92 @@
+{
+ "game": 13,
+ "label": null,
+ "pgn": "game13.pgn",
+ "evals": "game13_evals.json",
+ "white": "S",
+ "black": "G",
+ "result": "1/2-1/2",
+ "flip": false,
+ "score_before": {
+  "S": 7.0,
+  "G": 5.0
+ },
+ "opening": "Sicilian Defense: Alapin Variation",
+ "draw_reason": "agreed",
+ "specials": {
+  "56": {
+   "think": 2.6,
+   "rest": 1.3,
+   "sq": "g6",
+   "cap": null,
+   "think_cap": [
+    "GUKESH BURNS *40 MINUTES*",
+    "on one move: 28...g6"
+   ]
+  },
+  "107": {
+   "rest": 2.2,
+   "sq": "g2",
+   "big": true,
+   "cap": [
+    "SINDAROV *SACRIFICES*\nMATERIAL!",
+    "54.Kg2!"
+   ]
+  },
+  "137": {
+   "rest": 2.8,
+   "cap": [
+    "THE PLAYERS\n*AGREE A DRAW*",
+    "½-½ after 69 moves"
+   ],
+   "sq": "f2",
+   "final": true
+  }
+ },
+ "music": {
+  "urgency_ply": 56,
+  "climax_ply": 107
+ },
+ "thumb": {
+  "kind": "score",
+  "label": "FINAL SCORE",
+  "line1": "SINDAROV",
+  "line2": "*IS WORLD CHAMPION!*"
+ },
+ "events": [
+  {
+   "p": 56,
+   "move": "28...g6",
+   "kind": "long_think",
+   "who": "G",
+   "minutes": 40
+  },
+  {
+   "p": 107,
+   "move": "54.Kg2",
+   "kind": "sacrifice",
+   "who": "S",
+   "what": "MATERIAL"
+  },
+  {
+   "p": 137,
+   "move": "69.Kf2",
+   "kind": "final"
+  }
+ ],
+ "summary": {
+  "nmoves": 69,
+  "winner": null,
+  "white": "S",
+  "black": "G",
+  "result": "1/2-1/2",
+  "score_after": {
+   "S": 7.5,
+   "G": 5.5
+  },
+  "state": {
+   "kind": "champion",
+   "champion": "S"
+  }
+ }
+}

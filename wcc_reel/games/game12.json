@@ -1,0 +1,89 @@
+{
+ "game": 12,
+ "label": null,
+ "pgn": "game12.pgn",
+ "evals": "game12_evals.json",
+ "white": "G",
+ "black": "S",
+ "result": "0-1",
+ "flip": true,
+ "score_before": {
+  "S": 6.0,
+  "G": 5.0
+ },
+ "opening": "Petrov's Defense: Nimzowitsch Attack",
+ "draw_reason": null,
+ "specials": {
+  "21": {
+   "think": 2.6,
+   "rest": 1.3,
+   "sq": "b1",
+   "cap": null,
+   "think_cap": [
+    "GUKESH BURNS *20 MINUTES*",
+    "on one move: 11.Kb1"
+   ]
+  },
+  "60": {
+   "rest": 1.3,
+   "sq": "h5",
+   "tag": "SINDAROV WINS THE h-PAWN"
+  },
+  "66": {
+   "rest": 2.8,
+   "cap": [
+    "GUKESH\n*RESIGNS*",
+    "0-1 after 33 moves"
+   ],
+   "sq": "e2",
+   "final": true
+  }
+ },
+ "music": {
+  "urgency_ply": 29,
+  "climax_ply": 56
+ },
+ "thumb": {
+  "kind": "score",
+  "label": "MATCH SCORE",
+  "line1": "SINDAROV",
+  "line2": "*EXTENDS THE LEAD!*"
+ },
+ "events": [
+  {
+   "p": 21,
+   "move": "11.Kb1",
+   "kind": "long_think",
+   "who": "G",
+   "minutes": 20
+  },
+  {
+   "p": 60,
+   "move": "30...gxh5",
+   "kind": "wins_material",
+   "who": "S"
+  },
+  {
+   "p": 66,
+   "move": "33...Qe2+",
+   "kind": "final"
+  }
+ ],
+ "summary": {
+  "nmoves": 33,
+  "winner": "S",
+  "white": "G",
+  "black": "S",
+  "result": "0-1",
+  "score_after": {
+   "S": 7.0,
+   "G": 5.0
+  },
+  "state": {
+   "kind": "running",
+   "games_left": 2,
+   "leader": "S",
+   "need": 0.5
+  }
+ }
+}
