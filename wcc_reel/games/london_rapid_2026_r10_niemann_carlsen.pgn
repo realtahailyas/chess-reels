@@ -1,0 +1,16 @@
+[Event "London Chess Classic 2026: Super Rapidplay"]
+[Site "https://lichess.org/broadcast/london-chess-classic-2026-super-rapidplay/round-10/TaN5qxYY/nTursEhj"]
+[Date "2026.12.07"]
+[Round "10.1"]
+[White "Niemann, Hans Moke"]
+[Black "Carlsen, Magnus"]
+[Result "0-1"]
+[WhiteElo "2694"]
+[WhiteTitle "GM"]
+[BlackElo "2792"]
+[BlackTitle "GM"]
+[TimeControl "15+10"]
+[ECO "C50"]
+[Opening "Italian Game: Hungarian Defense"]
+
+1. e4 { [%clk 0:15:18] } 1... e5 { [%clk 0:15:19] } 2. Nf3 { [%clk 0:15:26] } 2... Nc6 { [%clk 0:15:27] } 3. Bc4 { [%clk 0:15:34] } 3... Be7 { [%clk 0:15:35] } 4. O-O { [%clk 0:14:35] } 4... d6 { [%clk 0:15:40] } 5. d4 { [%clk 0:14:17] } 5... Nf6 { [%clk 0:15:47] } 6. dxe5 { [%clk 0:13:37] } 6... Nxe5 { [%clk 0:15:55] } 7. Nxe5 { [%clk 0:13:45] } 7... dxe5 { [%clk 0:16:03] } 8. Qxd8+ { [%clk 0:13:53] } 8... Bxd8 { [%clk 0:16:12] } 9. f3 { [%clk 0:14:02] } 9... c6 { [%clk 0:16:18] } 10. Be3 { [%clk 0:14:10] } 10... Bb6 { [%clk 0:15:48] } 11. Kf2 { [%clk 0:14:16] } 11... Ke7 { [%clk 0:15:52] } 12. a4 { [%clk 0:14:20] } 12... Bxe3+ { [%clk 0:15:13] } 13. Kxe3 { [%clk 0:14:28] } 13... a5 { [%clk 0:15:21] } 14. Rd1 { [%clk 0:14:24] } 14... Ne8 { [%clk 0:14:48] } 15. Na3 { [%clk 0:14:29] } 15... Nd6 { [%clk 0:14:39] } 16. Rd3 { [%clk 0:14:03] } 16... Rd8 { [%clk 0:14:42] } 17. Rad1 { [%clk 0:14:02] } 17... b6 { [%clk 0:14:31] } 18. R3d2 { [%clk 0:13:43] } 18... f6 { [%clk 0:14:30] } 19. Be2 { [%clk 0:12:42] } 19... Be6 { [%clk 0:14:36] } 20. b3 { [%clk 0:12:46] } 20... Rab8 { [%clk 0:13:33] } 21. Bc4 { [%clk 0:10:57] } 21... Nxc4+ { [%clk 0:11:08] } 22. Nxc4 { [%clk 0:11:04] } 22... Bxc4 { [%clk 0:10:46] } 23. bxc4 { [%clk 0:11:10] } 23... Rxd2 { [%clk 0:10:53] } 24. Rxd2 { [%clk 0:11:18] } 24... Rd8 { [%clk 0:10:49] } 25. Rd3 { [%clk 0:06:42] } 25... Rxd3+ { [%clk 0:07:27] } 26. cxd3 { [%clk 0:06:51] } 26... b5 { [%clk 0:06:33] } 27. c5 { [%clk 0:06:42] } 27... b4 { [%clk 0:05:39] } 28. Kd2 { [%clk 0:05:40] } 28... h5 { [%clk 0:05:09] } 29. Kc2 { [%clk 0:05:07] } 29... h4 { [%clk 0:04:19] } 30. g3 { [%clk 0:03:44] } 30... hxg3 { [%clk 0:03:58] } 31. hxg3 { [%clk 0:03:53] } 31... Ke6 { [%clk 0:03:59] } 32. Kb3 { [%clk 0:03:43] } 32... f5 { [%clk 0:04:07] } 33. Kc4 { [%clk 0:03:21] } 33... Kf6 { [%clk 0:03:26] } 34. Kb3 { [%clk 0:03:13] } 34... fxe4 { [%clk 0:02:57] } 35. dxe4 { [%clk 0:03:16] } 35... Kg5 { [%clk 0:03:02] } 36. Kc4 { [%clk 0:01:37] } 36... Kh5 { [%clk 0:02:56] } 37. f4 { [%clk 0:01:10] } 37... exf4 { [%clk 0:02:56] } 38. gxf4 { [%clk 0:01:19] } 38... Kg4 { [%clk 0:02:44] } 39. e5 { [%clk 0:01:05] } 39... Kf5 { [%clk 0:02:53] } 40. Kd4 { [%clk 0:00:48] } 40... g6 { [%clk 0:03:02] } 0-1

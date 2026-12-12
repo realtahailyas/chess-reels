@@ -60,17 +60,21 @@ def words_num(n):
     return {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five"}.get(n, str(n))
 
 
-def build(game_no, pgn_path, evals_path, score_before, label=None):
+def build(game_no, pgn_path, evals_path, score_before, label=None, table=None):
+    """table (event mode, optional): {player name: points} for the whole field after this round."""
     game = chess.pgn.read_game(open(pgn_path))
     evals = [e["cp"] for e in json.load(open(evals_path))]
-    wkey, bkey = M.key_for(game.headers["White"]), M.key_for(game.headers["Black"])
+    hd = game.headers
+    wkey, bkey = M.key_for(hd["White"], hd.get("WhiteFed")), M.key_for(hd["Black"], hd.get("BlackFed"))
+    M.use_pair(wkey, bkey)
+    score_before = {(k if k in M.PLAYERS else M.key_for(k)): float(v) for k, v in score_before.items()}
     result = game.headers.get("Result", "*")
     if result not in ("1-0", "0-1", "1/2-1/2"):
         raise SystemExit(f"game not finished: Result {result}")
     winner = wkey if result == "1-0" else bkey if result == "0-1" else None
     loser = M.other(winner) if winner else None
-    name = {k: M.PLAYERS[k]["name"] for k in ("G", "S")}
-    nice = {k: M.PLAYERS[k]["name"].title() for k in ("G", "S")}
+    name = {k: M.PLAYERS[k]["name"] for k in M.PAIR}
+    nice = {k: M.PLAYERS[k]["name"].title() for k in M.PAIR}
 
     boards, moves, sans, clk = [game.board()], [], [], []
     for n in game.mainline():
@@ -147,14 +151,17 @@ def build(game_no, pgn_path, evals_path, score_before, label=None):
         if k in tt_first or p >= nply - 1:
             continue
         c = clk[p - 1]
-        before_control = move_no(p) < 40
-        if (before_control and c < 120) or (not before_control and c < 60):
+        before_control = M.CONTROL_MOVE is not None and move_no(p) < M.CONTROL_MOVE
+        if (before_control and c < 120) or (not before_control and c < M.TT_LOW):
             tt_first[k] = p
     tt_order = sorted(tt_first.items(), key=lambda kv: kv[1])
     for i, (k, p) in enumerate(tt_order):
         c = clk[p - 1]
         left_txt = f"*{int(round(c))} SECONDS*" if c < 60 else f"*{fmt_clock(c)}*"
-        if move_no(p) < 40:
+        inc_txt = f"Only {int(M.INCREMENT)} seconds added per move"
+        if M.CONTROL_MOVE is None:
+            sub_think = sub_cap = inc_txt if M.INCREMENT else "And no increment"
+        elif move_no(p) < 40:
             todo = 40 - move_no(p) + 1
             sub_think = f"{words_num(todo)} move{'s' if todo > 1 else ''} still to make before move 40"
             sub_cap = f"{nice[k]} still has to reach move 40"
@@ -174,12 +181,12 @@ def build(game_no, pgn_path, evals_path, score_before, label=None):
                 who=k, clock=c)
 
     # ---- long thinks (20+ minutes on one move)
-    thinks = sorted(((spent(p), p) for p in range(1, nply + 1) if spent(p) >= 1200), reverse=True)
+    thinks = sorted(((spent(p), p) for p in range(1, nply + 1) if spent(p) >= M.LONG_THINK), reverse=True)
     taken = []
     for s, p in thinks:
         if all(abs(p - q) >= 10 for q in taken) and len(taken) < 2:
             taken.append(p)
-            mins = int(round(s / 60))
+            mins = int(round(s / 60)) if M.MODE != "event" else int(s // 60)
             add(p, 80 if not taken[:-1] else 62, "long_think",
                 dict(think=2.6, rest=1.3, sq=sq(p), cap=None,
                      think_cap=[f"{name[mover(p)]} BURNS *{mins} MINUTES*", f"on one move: {label_of(p)}"]),
@@ -247,7 +254,11 @@ def build(game_no, pgn_path, evals_path, score_before, label=None):
             return material(b, col) - material(b, not col)
         d1 = bal(boards[p + 1]) - bal(boards[p - 1])
         d3 = bal(boards[p + 3]) - bal(boards[p - 1])
-        if d1 <= -2 and d3 <= -2 and pov(evals[p], p) >= pov(evals[p - 1], p) - 60 and pov(evals[p], p) > -150:
+        # it must stay given up: no recapture within the next few moves (6...Nxe5 7.Nxe5 dxe5 is a trade)
+        # (event mode only, so the approved World Championship reels stay exactly as they were)
+        kept = M.MODE != "event" or all(bal(boards[q]) - bal(boards[p - 1]) <= -2
+                                        for q in range(p + 1, min(nply, p + 6) + 1))
+        if d1 <= -2 and d3 <= -2 and kept and pov(evals[p], p) >= pov(evals[p - 1], p) - 60 and pov(evals[p], p) > -150:
             taken_pc = boards[p].piece_at(moves[p].to_square)
             what = PIECE_NAME.get(taken_pc.piece_type, "MATERIAL") if taken_pc else "MATERIAL"
             if taken_pc and taken_pc.piece_type == chess.ROOK and -d1 <= 2:
@@ -268,7 +279,9 @@ def build(game_no, pgn_path, evals_path, score_before, label=None):
         while p < nply - 3 and gains < 2:
             mv = moves[p - 1]
             if mover(p) == winner and boards[p - 1].is_capture(mv):
-                base = wbal(boards[p - 1])
+                # against the balance before the exchange started, so a recapture (8.Qxd8+ Bxd8) is no gain
+                base = (max(wbal(boards[q]) for q in range(max(0, p - 4), p)) if M.MODE == "event"
+                        else wbal(boards[p - 1]))
                 if all(wbal(boards[q]) >= base + 1 for q in range(p + 1, min(nply, p + 8) + 1)):
                     victim = boards[p - 1].piece_at(mv.to_square)
                     f = "abcdefgh"[chess.square_file(mv.to_square)]
@@ -344,8 +357,22 @@ def build(game_no, pgn_path, evals_path, score_before, label=None):
         for k in after:
             after[k] += 0.5
     state = M.match_state(game_no, after)
+    event_cards = event_texts(game_no, after, winner, name, table) if M.MODE == "event" else None
     winner_tt = [e for e in events if e["kind"] == "time_trouble" and e["info"]["who"] == winner and e["info"]["clock"] < 120]
-    if state["kind"] == "champion":
+    if state["kind"] == "event":
+        hero = winner or (event_cards.get("champion") or {}).get("key")
+        if hero and winner_tt:
+            thumb = dict(kind="clock", clock=fmt_clock(winner_tt[0]["info"]["clock"]),
+                         clock_label=f"{name[winner]}'S CLOCK", line1="...AND HE", line2="*STILL WON!*")
+        elif hero:
+            ch = event_cards.get("champion")
+            l2 = ch["thumb"] if ch and ch["key"] == hero else ("*BEATS " + name[M.other(hero)] + "!*")
+            thumb = dict(kind="score", box=f"{M.fmt_pts(after[hero])}/{game_no}", label=f"{name[hero]}'S SCORE",
+                         line1=name[hero], line2=l2)
+        else:
+            thumb = dict(kind="score", box="½–½", label="RESULT", line1=f"{nmoves}-MOVE BATTLE",
+                         line2="*HONOURS EVEN*")
+    elif state["kind"] == "champion":
         ch = state["champion"]
         thumb = dict(kind="score", label="FINAL SCORE", line1=name[ch],
                      line2="*KEEPS HIS TITLE!*" if ch == "G" else "*IS WORLD CHAMPION!*")
@@ -379,6 +406,8 @@ def build(game_no, pgn_path, evals_path, score_before, label=None):
         game=game_no, label=label, pgn=Path(pgn_path).name, evals=Path(evals_path).name,
         white=wkey, black=bkey, result=result, flip=flip,
         score_before=score_before, opening=opening, draw_reason=draw_reason,
+        players={k: M.PLAYERS[k] for k in M.PAIR} if M.MODE == "event" else None,
+        event_cards=event_cards,
         specials=specials,
         music=dict(urgency_ply=urg, climax_ply=clim),
         thumb=thumb,
@@ -387,6 +416,45 @@ def build(game_no, pgn_path, evals_path, score_before, label=None):
                      score_after=after, state=state),
     )
     return cfg
+
+
+def event_texts(game_no, after, winner, name, table=None):
+    """End-card texts for a tournament round (event mode)."""
+    ev = M.EV
+    short = ev.get("short", "THE EVENT").upper()
+    left = M.GAMES - game_no
+    final = left <= 0
+    out = dict(score_title="TOURNAMENT POINTS",
+               pill="FINAL ROUND" if final else ("1 ROUND LEFT" if left == 1 else f"{left} ROUNDS LEFT"),
+               vote=ev.get("vote_final" if final else "vote") or (["WHO IS THE", "*BEST PLAYER?*"] if final
+                                                                   else ["WHO WINS", f"*{short}?*"]),
+               next_label=ev.get("next_label") or ("FOLLOW FOR MORE TOP CHESS" if final
+                                                   else f"FOLLOW FOR {M.LABEL_PREFIX} {game_no + 1}"))
+    hero = winner or max(after, key=after.get)
+    if table:
+        tab = {}
+        for nm, pts in table.items():
+            tab[M.key_for(nm)] = float(pts)
+        tab.update(after)  # the reel's own two players: from this game
+        top = max(tab.values())
+        leaders = [k for k, v in tab.items() if v == top]
+        plc, shared = M.place(tab, hero)
+        verb = "FINISHES" if final else "IS NOW"
+        out["line1"] = f"{name[hero]} {verb} {'JOINT ' if shared else ''}{plc} ON {M.fmt_pts(tab[hero])} POINTS"
+        if hero in leaders and len(leaders) > 1:
+            others = [M.PLAYERS[k]["name"] for k in leaders if k != hero]
+            out["line2"] = "LEVEL WITH " + (" AND ".join(others) if len(others) <= 2 else f"{len(others)} OTHERS")
+        elif hero not in leaders:
+            out["line2"] = f"LEADER: {M.PLAYERS[leaders[0]]['name']} ON {M.fmt_pts(top)}" if len(leaders) == 1 \
+                else f"{len(leaders)} PLAYERS LEAD ON {M.fmt_pts(top)}"
+        if final and hero in leaders:
+            out["champion"] = dict(key=hero, l1="SHARES 1ST IN" if len(leaders) > 1 else "WINS",
+                                   l2=f"*{short}!*", cta="TYPE  GG  BELOW",
+                                   thumb="*SHARES 1ST!*" if len(leaders) > 1 else f"*WINS {short}!*")
+    else:
+        out["line1"] = f"{name[hero]} MOVES TO {M.fmt_pts(after[hero])} POINTS" if winner else \
+            f"BOTH PLAYERS ON {M.fmt_pts(after[hero])}" if len(set(after.values())) == 1 else ""
+    return out
 
 
 def main():

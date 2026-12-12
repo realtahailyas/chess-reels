@@ -93,13 +93,16 @@ badge.alpha_composite(vs, ((150 - vs.width) // 2, (150 - vs.height) // 2))
 paste(fr, badge, (SPLIT_TOP + SPLIT_BOT) / 2 + 8, PY0 + ph * 0.42)
 
 # top tag
-paste(fr, text_img(f"{M.EVENT} · {R.GAME_LABEL}", "m900", 38, GOLD), W / 2, 182)
+paste(fr, R.fit_text(f"{M.EVENT} · {R.GAME_LABEL}", "m900", 38, GOLD, 1020), W / 2, 182)
 
 # the centre box: a red chess clock, or the match score
 CY = 1080
 bw, bh = 640, 250
 if T.get("kind") == "clock":
     box_fill, box_glow, digits_col, s_, label = (214, 28, 40), (255, 40, 50), (255, 255, 255), T["clock"], T["clock_label"]
+elif T.get("box"):  # event mode: e.g. "9/10" with "CARLSEN'S SCORE"
+    s_ = T["box"]
+    box_fill, box_glow, digits_col, label = GOLD, (255, 200, 60), (16, 16, 18), T.get("label", "")
 else:
     a_, b_ = M.SCORE_ORDER
     s_ = f"{M.fmt_pts(R.SCORE_AFTER[a_])}–{M.fmt_pts(R.SCORE_AFTER[b_])}"
@@ -150,14 +153,16 @@ paste(fr, fitted(T.get("line2", ""), T.get("line2_size", 168)), W / 2, 1404)
 
 # score + brand
 st = R.STATE
-if st["kind"] == "champion":
+if st["kind"] == "event":
+    tail = R.EVC.get("pill", "")
+elif st["kind"] == "champion":
     tail = "MATCH OVER"
 elif st["kind"] == "tiebreak":
     tail = "TIEBREAKS NEXT"
 else:
     tail = "1 GAME LEFT" if st["games_left"] == 1 else f"{st['games_left']} GAMES LEFT"
 score = R.score_line(R.SCORE_AFTER).replace("  ", " ")
-paste(fr, pill(f"{score}  ·  {tail}", "m900", 34, WHITE, (16, 16, 22, 255), padx=30, pady=18, outline=GOLD),
+paste(fr, pill(f"{score}  ·  {tail}" if tail else score, "m900", 34, WHITE, (16, 16, 22, 255), padx=30, pady=18, outline=GOLD),
       W / 2, 1566)
 paste(fr, wordmark(240, 0.85), W / 2, 1692)
 

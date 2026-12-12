@@ -1,4 +1,6 @@
 """Facebook post text (title options, description, hashtags) for a game reel config."""
+import re
+
 import match as M
 
 HASHTAGS = "#Chess #Gukesh #Sindarov #WorldChessChampionship #ChessReels"
@@ -13,7 +15,99 @@ def _score_line(score):
     return f"{_n(a)} {M.fmt_pts(score[a])} – {M.fmt_pts(score[b])} {_n(b)}"
 
 
+def _bullets(cfg):
+    bullets = []
+    for e in cfg["events"]:
+        k = e["kind"]
+        if k == "long_think":
+            bullets.append(f"⏱️ {_n(e['who'])} spent {e['minutes']} minutes on one move ({e['move']})")
+        elif k == "time_trouble":
+            c = e["clock"]
+            left = f"{int(round(c))} seconds" if c < 60 else f"{int(c // 60)}:{int(c % 60):02d}"
+            bullets.append(f"😰 Move {e['move'].split('.')[0]}: {_n(e['who'])} down to {left} on the clock")
+        elif k == "sacrifice":
+            bullets.append(f"⚡ {_n(e['who'])} sacrificed {e['what'].lower()} ({e['move']})")
+        elif k == "queen_trade":
+            bullets.append(f"♛ {_n(e['who'])} traded queens ({e['move']})")
+        elif k in ("turning", "winning"):
+            who = e.get("beneficiary", e.get("who"))
+            bullets.append(f"📈 {e['move']}: the engine swings to {_n(who)} ({e['eval']})")
+        elif k == "missed":
+            bullets.append(f"😱 {e['move']}: {_n(e['who'])} lets the advantage slip")
+        elif k == "promotion":
+            bullets.append(f"👑 {_n(e['who'])} promotes a pawn ({e['move']})")
+        elif k == "pawn_run":
+            bullets.append(f"🏃 {_n(e['who'])}'s passed pawn runs ({e['move']})")
+        elif k == "wins_material":
+            bullets.append(f"♟️ {_n(e['who'])} wins material ({e['move']})")
+    return bullets[:6]
+
+
+def write_event(cfg):
+    """Tournament round (event mode)."""
+    s, ev, evc = cfg["summary"], M.EV, cfg.get("event_cards") or {}
+    g = cfg["game"]
+    label = cfg.get("label") or f"{M.LABEL_PREFIX.title()} {g}"
+    event_name = ev.get("title", M.EVENT.title())
+    w, b, win = s["white"], s["black"], s["winner"]
+    after = s["score_after"]
+    tt = [e for e in cfg["events"] if e["kind"] == "time_trouble"]
+    champ = evc.get("champion")
+    if win:
+        lose = M.other(win)
+        colour = "White" if win == w else "Black"
+        win_tt = [e for e in tt if e["who"] == win]
+        if champ and champ["key"] == win:
+            what = "shares first place" if champ["l1"].startswith("SHARES") else "wins"
+            hook = f"{_n(win).upper()} {what.upper()} IN {ev.get('short', 'THE EVENT').upper()}! 🏆"
+            titles = [f"{_n(win)} Beats {_n(lose)} And {what.title()} In {ev.get('short', 'The Event').title()}! 🏆♟️",
+                      f"Last Round Drama: {_n(win)} Beats {_n(lose)} With {colour}! 🔥",
+                      f"{_n(lose)} vs {_n(win)}: {s['nmoves']} Moves, One Winner ⚔️"]
+        elif win_tt:
+            c = win_tt[0]["clock"]
+            secs = f"{int(round(c))} SECONDS" if c < 60 else f"{int(c // 60)}:{int(c % 60):02d}"
+            hook = f"{_n(win)} had only {secs} left on the clock… and still won. 😱"
+            titles = [f"{_n(win)} Had {secs.title()} Left… And Still Beat {_n(lose)}! 😱♟️",
+                      f"{event_name} {label}: {_n(win)} Survives The Clock 🔥",
+                      f"{_n(win)} Beats {_n(lose)} In {label}! ⏱️"]
+        else:
+            hook = f"{_n(win).upper()} BEATS {_n(lose).upper()}! 🔥 With {colour}, in {s['nmoves']} moves."
+            titles = [f"{_n(win)} Beats {_n(lose)} In {label} Of {event_name}! 🔥♟️",
+                      f"{_n(lose)} vs {_n(win)}: {s['nmoves']} Moves, One Winner ⚔️",
+                      f"{event_name}: {_n(win)} Wins With {colour}! 😱"]
+        result_line = f"{_n(w)} (White) vs {_n(b)} (Black), {cfg['result']} in {s['nmoves']} moves"
+    else:
+        hook = f"{s['nmoves']} moves, no winner: {_n(w)} and {_n(b)} draw in {label}. 🤝"
+        titles = [f"{label}: {_n(w)} vs {_n(b)} Ends In A Draw! 🤝♟️",
+                  f"{event_name}: {s['nmoves']}-Move Battle, No Winner 😮",
+                  f"{_n(w)} vs {_n(b)}: Honours Even In {label} 🔥"]
+        result_line = f"{_n(w)} (White) vs {_n(b)} (Black), ½-½ in {s['nmoves']} moves"
+    pts = f"Points: {_n(w)} {M.fmt_pts(after[w])}, {_n(b)} {M.fmt_pts(after[b])}"
+    standing = "\n".join(x.capitalize() for x in (evc.get("line1"), evc.get("line2")) if x)
+    for p_ in M.PLAYERS.values():
+        standing = re.sub(rf"\b{re.escape(p_['name'].lower())}\b", p_["name"].title(), standing)
+    standing = pts + (f"\n{standing}" if standing else "")
+    if champ:
+        cta = f"Type GG for {_n(champ['key'])}! 🏆👇"
+    else:
+        v = " ".join(evc.get("vote", ["WHO WINS", "?"])).replace("*", "").capitalize()
+        cta = f"{v} 👇\nComment 1 for {M.PLAYERS[w]['name']}\nComment 2 for {M.PLAYERS[b]['name']}"
+    follow = "Follow for more top chess ♟️" if s["state"]["rounds_left"] == 0 else f"Follow for {M.LABEL_PREFIX.title()} {g + 1} ♟️"
+    where = f" ({ev['place']})" if ev.get("place") else ""
+    credit = M.photo_credit([w, b])
+    names = " ".join("#" + M.PLAYERS[k]["name"].title().replace("-", "").replace(" ", "") for k in (w, b))
+    tags = f"#Chess {names} {M.HASHTAGS}"
+    desc = "\n".join([hook, "", f"{event_name}, {label}{where}", result_line, ""] + _bullets(cfg)
+                     + ["", standing, "", cta, "", follow, "", tags] + (["", credit] if credit else []))
+    out = [f"# Facebook post: {event_name} {label}", "", "**Title (recommended)**", f"> {titles[0]}", "",
+           "**2 more options:**"] + [f"- {t}" for t in titles[1:]] + [
+        "", "**Description**", "```", desc, "```", "", f"**Hashtags:** {tags}", ""]
+    return "\n".join(out)
+
+
 def write(cfg):
+    if M.MODE == "event":
+        return write_event(cfg)
     s = cfg["summary"]
     g = cfg["game"]
     label = cfg.get("label") or f"Game {g}"

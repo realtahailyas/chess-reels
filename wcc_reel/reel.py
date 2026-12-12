@@ -34,6 +34,7 @@ if not _ARGS or _ARGS[0].startswith("--"):
     sys.exit("usage: reel.py CONFIG [--timeline | --preview t1,t2 | --chunk i n]")
 CFG_PATH = Path(_ARGS.pop(0)).resolve()
 CFG = json.load(open(CFG_PATH))
+M.use_pair(CFG["white"], CFG["black"], CFG.get("players"))
 WORK = CFG_PATH.parent
 OUT_DIR = WORK / "render"
 
@@ -183,14 +184,66 @@ def pill(text, fname, size, fg, bg, padx=26, pady=12, outline=None, radius=None)
     return p
 
 
+def fit_text(text, fname, size, fill, max_w, shadow=0):
+    """text_img shrunk until it fits max_w."""
+    while True:
+        img = text_img(text, fname, size, fill, shadow=shadow)
+        if img.width <= max_w or size <= 40:
+            return img
+        size = int(size * 0.92)
+
+
 # ---------------------------------------------------------------- photos
-def load_photo(name):
-    return Image.open(ASSETS / "photos" / name).convert("RGB")
+def placeholder_photo(k):
+    """No free photo yet: a dark studio card. Left half: the player's initials (avatars, thumbnail);
+    right half: a big king in the player's colour (full-screen cards). Focus fields point at each half."""
+    w_, h_ = 2400, 1500
+    hue = [(0, 110, 130), (150, 80, 20)][M.PAIR.index(k) % 2] if k in M.PAIR else (60, 60, 80)
+    ys = np.linspace(0, 1, h_)[:, None, None]
+    xs = np.linspace(-1, 1, w_ // 2)[None, :, None]
+    glow = np.clip(1 - np.sqrt(xs ** 2 * 0.8 + (ys - 0.42) ** 2 * 2.2), 0, 1)
+    half = np.array(BG, np.float32) + np.array(hue, np.float32) * glow * 0.9
+    arr = np.concatenate([half, half], axis=1)
+    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
+    d = ImageDraw.Draw(img)
+    for i in range(16):  # faint chessboard floor
+        for j in range(3):
+            if (i + j) % 2 == 0:
+                d.rectangle((i * 150, 1050 + j * 150, i * 150 + 149, 1050 + j * 150 + 149), fill=(24, 26, 34))
+    nm = M.PLAYERS[k]["name"]
+    ini = "".join(w[0] for w in nm.replace("-", " ").split()[:2]) if " " in nm else nm[:2]
+    t = text_img(ini, "anton", 520, (236, 236, 240), shadow=14)
+    img.paste(t, (600 - t.width // 2, 620 - t.height // 2), t)
+    white = k == CFG.get("white")
+    svg = chess.svg.piece(chess.Piece(chess.KING, white), size=680)
+    king = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(), output_width=680,
+                                                  output_height=680))).convert("RGBA")
+    sh = Image.new("RGBA", king.size, (0, 0, 0, 0))
+    sh.putalpha(king.getchannel("A").filter(ImageFilter.GaussianBlur(30)))
+    img.paste((0, 0, 0), (1800 - 340 + 20, 470 - 340 + 30), sh.getchannel("A"))
+    img.paste(king, (1800 - 340, 470 - 340), king)
+    return img
 
 
-PHOTOS = {k: load_photo(p["photo"]) for k, p in M.PLAYERS.items()}
-G_PHOTO = PHOTOS["G"]      # 1280x1588, face ~ (680, 600)
-S_PHOTO = PHOTOS["S"]      # 960x1325,  face ~ (478, 320)
+def load_photo(k):
+    pl = M.PLAYERS[k]
+    f = ASSETS / "photos" / pl["photo"] if pl.get("photo") else None
+    if f is not None and f.exists():
+        img = Image.open(f).convert("RGB")
+    else:
+        pl["photo"] = None  # no photo -> no credit line for it
+        img = placeholder_photo(k)
+        pl.update(face=(600, 620), avatar=(600, 620, 760), big_focus=(1800, 600), thumb_box=(150, 150, 1050))
+    # focus points not given: face in the upper middle
+    w_, h_ = img.size
+    pl.setdefault("face", (w_ // 2, int(h_ * 0.36)))
+    pl.setdefault("avatar", (w_ // 2, int(h_ * 0.36), int(min(w_, h_) * 0.55)))
+    pl.setdefault("big_focus", (w_ // 2, int(h_ * 0.42)))
+    pl.setdefault("thumb_box", (int(w_ * 0.12), int(h_ * 0.08), int(w_ * 0.88)))
+    return img
+
+
+PHOTOS = {k: load_photo(k) for k in M.PAIR}
 
 
 def cover(img, w, h, fx, fy):
@@ -230,30 +283,54 @@ def avatar(img, fx, fy, crop, size, ring=(238, 238, 240), ring_w=5):
     return out
 
 
-AV_G = {}
-AV_S = {}
-
-
-def av_g(size, ring=WHITE):
-    k = (size, ring)
-    if k not in AV_G:
-        AV_G[k] = avatar(G_PHOTO, *M.PLAYERS["G"]["avatar"], size, ring)
-    return AV_G[k]
-
-
-def av_s(size, ring=WHITE):
-    k = (size, ring)
-    if k not in AV_S:
-        AV_S[k] = avatar(S_PHOTO, *M.PLAYERS["S"]["avatar"], size, ring)
-    return AV_S[k]
+AV = {}
 
 
 def av(who, size, ring=WHITE):
-    return av_g(size, ring) if who == "G" else av_s(size, ring)
+    k = (who, size, ring)
+    if k not in AV:
+        AV[k] = avatar(PHOTOS[who], *M.PLAYERS[who]["avatar"], size, ring)
+    return AV[k]
 
 
 # ---------------------------------------------------------------- flags
-@lru_cache(maxsize=8)
+# Nordic crosses: background, outer cross (or None), inner cross
+NORDIC = {
+    "NOR": ((186, 12, 47), (255, 255, 255), (0, 32, 91)),
+    "SWE": ((0, 106, 167), None, (254, 204, 0)),
+    "FIN": ((255, 255, 255), None, (0, 47, 108)),
+    "DEN": ((200, 16, 46), None, (255, 255, 255)),
+    "ISL": ((2, 82, 156), (255, 255, 255), (220, 30, 53)),
+}
+# simple banded flags: vertical?, colours
+BANDS = {
+    "FRA": (True, [(0, 85, 164), (255, 255, 255), (239, 65, 53)]),
+    "ITA": (True, [(0, 146, 70), (255, 255, 255), (206, 43, 55)]),
+    "IRL": (True, [(22, 155, 98), (255, 255, 255), (255, 136, 62)]),
+    "BEL": (True, [(0, 0, 0), (253, 218, 36), (239, 51, 64)]),
+    "ROU": (True, [(0, 43, 127), (252, 209, 22), (206, 17, 38)]),
+    "PER": (True, [(217, 16, 35), (255, 255, 255), (217, 16, 35)]),
+    "MEX": (True, [(0, 104, 71), (255, 255, 255), (206, 17, 38)]),
+    "NED": (False, [(174, 28, 40), (255, 255, 255), (33, 70, 139)]),
+    "GER": (False, [(0, 0, 0), (221, 0, 0), (255, 206, 0)]),
+    "RUS": (False, [(255, 255, 255), (0, 57, 166), (213, 43, 30)]),
+    "HUN": (False, [(206, 41, 57), (255, 255, 255), (71, 112, 80)]),
+    "ARM": (False, [(217, 0, 18), (0, 51, 160), (242, 168, 0)]),
+    "AZE": (False, [(0, 181, 226), (239, 51, 64), (80, 158, 47)]),
+    "BUL": (False, [(255, 255, 255), (0, 150, 110), (214, 38, 18)]),
+    "EST": (False, [(0, 114, 206), (0, 0, 0), (255, 255, 255)]),
+    "LTU": (False, [(253, 185, 19), (0, 106, 68), (193, 39, 45)]),
+    "ESP": (False, [(170, 21, 27), (241, 191, 0), (241, 191, 0), (170, 21, 27)]),
+    "POL": (False, [(255, 255, 255), (220, 20, 60)]),
+    "UKR": (False, [(0, 87, 183), (255, 215, 0)]),
+    "INA": (False, [(206, 17, 38), (255, 255, 255)]),
+    "CHN": (False, [(222, 41, 16)]),
+    "VIE": (False, [(218, 37, 29)]),
+    "TUR": (False, [(227, 10, 23)]),
+}
+
+
+@lru_cache(maxsize=32)
 def flag(code, w=54):
     h = int(w * 2 / 3)
     sc = 4
@@ -270,6 +347,40 @@ def flag(code, w=54):
         for k in range(24):
             a = 2 * math.pi * k / 24
             d.line((cx, cy, cx + r * math.cos(a), cy + r * math.sin(a)), fill=(0, 0, 128), width=2)
+    elif code in NORDIC:
+        bg_, outer, inner = NORDIC[code]
+        d.rectangle((0, 0, W_, H_), fill=bg_)
+        cx = W_ * 0.36
+        if outer:
+            d.rectangle((cx - H_ * 0.2, 0, cx + H_ * 0.2, H_), fill=outer)
+            d.rectangle((0, H_ * 0.3, W_, H_ * 0.7), fill=outer)
+        d.rectangle((cx - H_ * 0.1, 0, cx + H_ * 0.1, H_), fill=inner)
+        d.rectangle((0, H_ * 0.4, W_, H_ * 0.6), fill=inner)
+    elif code == "USA":
+        for i in range(13):
+            d.rectangle((0, H_ * i / 13, W_, H_ * (i + 1) / 13), fill=(178, 34, 52) if i % 2 == 0 else (255, 255, 255))
+        d.rectangle((0, 0, W_ * 0.42, H_ * 7 / 13), fill=(60, 59, 110))
+        for r_ in range(4):
+            for c_ in range(5):
+                x, y, s_ = W_ * (0.05 + c_ * 0.08), H_ * (0.07 + r_ * 0.12), W_ * 0.012
+                d.ellipse((x - s_, y - s_, x + s_, y + s_), fill=(255, 255, 255))
+    elif code == "ENG":
+        d.rectangle((0, 0, W_, H_), fill=(255, 255, 255))
+        d.rectangle((W_ * 0.44, 0, W_ * 0.56, H_), fill=(206, 17, 36))
+        d.rectangle((0, H_ * 0.41, W_, H_ * 0.59), fill=(206, 17, 36))
+    elif code in BANDS:
+        vertical, cols = BANDS[code]
+        n = len(cols)
+        for i, c_ in enumerate(cols):
+            if vertical:
+                d.rectangle((W_ * i / n, 0, W_ * (i + 1) / n, H_), fill=c_)
+            else:
+                d.rectangle((0, H_ * i / n, W_, H_ * (i + 1) / n), fill=c_)
+    elif code != "UZB":
+        # unknown flag: grey tile with the federation code
+        d.rectangle((0, 0, W_, H_), fill=(58, 61, 72))
+        f_ = font("m900", int(H_ * 0.42))
+        d.text((W_ / 2, H_ / 2), code or "FID", font=f_, fill=(230, 230, 235), anchor="mm")
     else:  # UZB
         d.rectangle((0, 0, W_, H_ * 0.32), fill=(0, 153, 181))
         d.rectangle((0, H_ * 0.32, W_, H_ * 0.34), fill=(206, 17, 38))
@@ -307,7 +418,9 @@ else:
     for k in SCORE_AFTER:
         SCORE_AFTER[k] += 0.5
 STATE = M.match_state(GAME_NO, SCORE_AFTER)
-GAME_LABEL = CFG.get("label") or f"GAME {GAME_NO}"
+GAME_LABEL = CFG.get("label") or f"{M.LABEL_PREFIX} {GAME_NO}"
+EVC = CFG.get("event_cards") or {}          # event mode: texts for the end cards (story.py)
+CREDIT = M.photo_credit()
 OPENING = (CFG.get("opening") or "").upper()
 NODES = list(game.mainline())
 BOARDS = [game.board()]
@@ -631,7 +744,7 @@ def player_card(frame, y, who, sec, active, low_pulse, extra_tag=None):
     paste(frame, text_img(pl["name"], "anton", 54, WHITE), nx - 6, y - 22, anchor="l")
     fl = flag(code, 42)
     paste(frame, fl, nx, y + 30, anchor="l")
-    info = f"{code} · {elo} · {role}" if elo else f"{code} · {role}"
+    info = " · ".join(x for x in (code, elo, role) if x)
     paste(frame, text_img(info, "m800", 24, GREY), nx + 48, y + 31, anchor="l")
     paste(frame, clock_box(sec, active, low_pulse), BX + BPX, y, anchor="r")
     if extra_tag is not None:
@@ -792,6 +905,8 @@ def ken_burns(big, z):
 # ---------------------------------------------------------------- segment renderers
 def score_line(score):
     a, b = M.SCORE_ORDER
+    if M.MODE == "event":
+        return f"{M.PLAYERS[a]['name']} {M.fmt_pts(score[a])}  ·  {M.PLAYERS[b]['name']} {M.fmt_pts(score[b])}"
     return f"{M.PLAYERS[a]['name']}  {M.fmt_pts(score[a])} – {M.fmt_pts(score[b])}  {M.PLAYERS[b]['name']}"
 
 
@@ -801,10 +916,13 @@ def score_pill(final=False, flash=0.0):
                 (14, 15, 20, 255) if not final else GOLD + (255,), padx=30, pady=14, outline=GOLD)
 
 
+HEADER_IMG = fit_text(M.EVENT, "anton", 60, WHITE, 1000, shadow=4)
+
+
 def render_board_phase(t, frame=None):
     fr = BG_IMG.copy()
     # header
-    paste(fr, text_img("WORLD CHAMPIONSHIP 2026", "anton", 60, WHITE, shadow=4), W / 2, 114)
+    paste(fr, HEADER_IMG, W / 2, 114)
     paste(fr, pill(GAME_LABEL, "m900", 26, (16, 16, 18), GOLD + (255,), padx=20, pady=10), 300, 184)
     last = PLIES[-1]
     final_score = t >= last["start"] + last["think"] + last["anim"] + 0.9
@@ -914,15 +1032,6 @@ def render_board_phase(t, frame=None):
     return fr
 
 
-def fit_text(text, fname, size, fill, max_w, shadow=0):
-    """text_img shrunk until it fits max_w."""
-    while True:
-        img = text_img(text, fname, size, fill, shadow=shadow)
-        if img.width <= max_w or size <= 40:
-            return img
-        size = int(size * 0.92)
-
-
 RESULT_DASH = {"1-0": "1–0", "0-1": "0–1"}.get(RESULT, "½–½")
 DRAW_REASON = (CFG.get("draw_reason") or "").upper()
 
@@ -944,12 +1053,16 @@ def flash_in(fr, lt, dur):
 def render_result(t):
     lt = t - BOARD_END
     header = f"{M.EVENT} · {GAME_LABEL}"
+    if M.MODE == "event":
+        header = fit_text(header, "m900", 34, GOLD, 1000)
+    else:
+        header = text_img(header, "m900", 34, GOLD)
     if WINNER:
         z = clamp(lt / (RESULT_END - BOARD_END))
         fr = ken_burns(warm_big(WINNER) if WINNER != HERO else WIN_BIG, 0.25 + 0.75 * z)
         fr.paste((0, 0, 0), (0, 0), GRAD_BOTTOM)
         draw_confetti(fr, lt)
-        paste(fr, text_img(header, "m900", 34, GOLD), W / 2, 238)
+        paste(fr, header, W / 2, 238)
         if lt >= 0.05:
             nm = fit_text(M.PLAYERS[WINNER]["name"], "anton", 210, GOLD, 1000, shadow=10)
             paste(fr, nm, W / 2, 1175, scale=pop_scale(lt - 0.05, 0.3, 1.6))
@@ -961,7 +1074,7 @@ def render_result(t):
         fr.paste(VS_TOP, (int(-W * (1 - a)), 0))
         fr.paste(VS_BOT, (int(W * (1 - a)), 960))
         ImageDraw.Draw(fr).rectangle((0, 954, W, 966), fill=GOLD)
-        paste(fr, text_img(header, "m900", 34, GOLD), W / 2, 238)
+        paste(fr, header, W / 2, 238)
         la = ease_out((lt - 0.2) / 0.3)
         if la > 0:
             paste(fr, text_img(M.PLAYERS[TOP_KEY]["name"], "anton", 110, WHITE, shadow=8), 60 - (1 - la) * 120, 770,
@@ -980,6 +1093,8 @@ def render_result(t):
 def score_card_lines():
     """(pill text, line under it, optional second line)."""
     st = STATE
+    if st["kind"] == "event":
+        return EVC.get("pill", ""), EVC.get("line1", ""), EVC.get("line2")
     if st["kind"] == "champion":
         ch = M.PLAYERS[st["champion"]]["name"]
         return "MATCH OVER", f"{ch} REACHES 7½ POINTS", None
@@ -1002,7 +1117,7 @@ def render_score(t):
     fr = Image.blend(fr, dim, 0.35)
     a = ease_out(lt / 0.3)
     L, R = M.SCORE_ORDER
-    paste(fr, text_img("MATCH SCORE", "m900", 44, GOLD, spacing=8), W / 2, 330, alpha=a)
+    paste(fr, text_img(EVC.get("score_title", "MATCH SCORE"), "m900", 44, GOLD, spacing=8), W / 2, 330, alpha=a)
     paste(fr, av(L, 250, GOLD if L == WINNER else WHITE), W / 2 - 250 - (1 - a) * 300, 640, alpha=a)
     paste(fr, av(R, 250, GOLD if R == WINNER else WHITE), W / 2 + 250 + (1 - a) * 300, 640, alpha=a)
     nm_col = {k: YELLOW if k == WINNER else WHITE for k in (L, R)}
@@ -1011,7 +1126,11 @@ def render_score(t):
     half = any(abs(v - int(v)) > 0.25 for v in list(SCORE_BEFORE.values()) + list(SCORE_AFTER.values()))
     fs = 270 if half else 330
     dash = text_img("–", "anton", 250, GREY)
-    paste(fr, dash, W / 2, 1100, alpha=a)
+    if M.MODE != "event":
+        paste(fr, dash, W / 2, 1100, alpha=a)
+    else:
+        for x in (W / 2 - 250, W / 2 + 250):
+            paste(fr, text_img("POINTS", "m900", 30, GREY, spacing=6), x, 1300, alpha=a)
     roll = ease_back((lt - 0.7) / 0.4, 1.2)
     for k, x in ((L, W / 2 - 250), (R, W / 2 + 250)):
         old_s, new_s = M.fmt_pts(SCORE_BEFORE[k]), M.fmt_pts(SCORE_AFTER[k])
@@ -1025,13 +1144,14 @@ def render_score(t):
         box.alpha_composite(n, ((440 - n.width) // 2, int(210 - n.height / 2 + (1 - roll) * 420)))
         paste(fr, box, x, 1110, alpha=a)
     pill_t, line1, line2 = score_card_lines()
-    if lt > 1.0:
+    yo = 50 if M.MODE == "event" else 0
+    if lt > 1.0 and pill_t:
         p = pill(pill_t, "m900", 46, (16, 16, 18), YELLOW + (255,), padx=40, pady=22)
-        paste(fr, p, W / 2, 1390, scale=pop_scale(lt - 1.0, 0.25, 1.3))
-    if lt > 1.4:
-        paste(fr, text_img(line1, "m800", 34, (220, 222, 228)), W / 2, 1490, alpha=clamp((lt - 1.4) / 0.2))
+        paste(fr, p, W / 2, 1390 + yo, scale=pop_scale(lt - 1.0, 0.25, 1.3))
+    if lt > 1.4 and line1:
+        paste(fr, fit_text(line1, "m800", 34, (220, 222, 228), 1000), W / 2, 1490 + yo, alpha=clamp((lt - 1.4) / 0.2))
     if line2 and lt > 1.8:
-        paste(fr, text_img(line2, "m900", 36, GOLD), W / 2, 1560, alpha=clamp((lt - 1.8) / 0.2),
+        paste(fr, fit_text(line2, "m900", 36, GOLD, 1000), W / 2, 1560 + yo, alpha=clamp((lt - 1.8) / 0.2),
               scale=pop_scale(lt - 1.8, 0.25, 1.2))
     return flash_in(fr, lt, 0.10)
 
@@ -1044,18 +1164,21 @@ def next_label():
         return "FOLLOW FOR THE TIEBREAKS"
     if CFG.get("next_label"):
         return CFG["next_label"]
-    return f"FOLLOW FOR GAME {GAME_NO + 1}"
+    if EVC.get("next_label"):
+        return EVC["next_label"]
+    return f"FOLLOW FOR {M.LABEL_PREFIX} {GAME_NO + 1}"
 
 
 def render_cta(t):
     lt = t - SCORE_END
-    if STATE["kind"] == "champion":
+    if STATE["kind"] == "champion" or EVC.get("champion"):
         return render_champion(t)
     fr = BG_PLAIN.copy()
     fr = Image.blend(fr, Image.new("RGB", (W, H), (0, 0, 0)), 0.35)
-    paste(fr, text_img("WHO WILL BE", "anton", 120, WHITE, shadow=6), W / 2, 330, scale=pop_scale(lt, 0.28, 1.4))
+    v1, v2 = EVC.get("vote") or ("WHO WILL BE", "*WORLD CHAMPION?*")
+    paste(fr, fit_text(v1, "anton", 120, WHITE, 1000, shadow=6), W / 2, 330, scale=pop_scale(lt, 0.28, 1.4))
     if lt > 0.2:
-        paste(fr, rich_line("*WORLD CHAMPION?*", "anton", 120, WHITE, YELLOW, shadow=6), W / 2, 470,
+        paste(fr, rich_line(v2, "anton", 120, WHITE, YELLOW, shadow=6), W / 2, 470,
               scale=pop_scale(lt - 0.2, 0.28, 1.4))
     L, R = M.SCORE_ORDER
     for i, (who, col, x) in enumerate(((L, TEAL, W / 2 - 245), (R, ORANGE, W / 2 + 245))):
@@ -1083,7 +1206,7 @@ def render_cta(t):
               alpha=clamp((lt - 1.5) / 0.2))
     if lt > 1.9:
         paste(fr, WM_BIG, W / 2, 1600, alpha=clamp((lt - 1.9) / 0.3))
-    paste(fr, text_img(M.PHOTO_CREDIT, "m400", 19, (110, 112, 120)), W / 2, 1868)
+    paste(fr, text_img(CREDIT, "m400", 19, (110, 112, 120)), W / 2, 1868)
     fr = flash_in(fr, lt, 0.10)
     if t > END - 0.5:
         fr = Image.blend(fr, Image.new("RGB", (W, H), (0, 0, 0)), clamp((t - (END - 0.5)) / 0.5) * 0.85)
@@ -1093,12 +1216,15 @@ def render_cta(t):
 def render_champion(t):
     """Match decided: the champion's photo with a title card instead of the vote."""
     lt = t - SCORE_END
-    ch = STATE["champion"]
-    fr = ken_burns(WIN_BIG, clamp(lt / (END - SCORE_END)))
+    ch = STATE.get("champion") or EVC["champion"]["key"]
+    fr = ken_burns(WIN_BIG if ch == HERO else warm_big(ch), clamp(lt / (END - SCORE_END)))
     fr.paste((0, 0, 0), (0, 0), GRAD_BOTTOM)
     draw_confetti(fr, lt + 0.3)
-    paste(fr, text_img(M.EVENT, "m900", 38, GOLD, spacing=4), W / 2, 238)
-    if ch == "G":
+    paste(fr, fit_text(M.EVENT, "m900", 38, GOLD, 1000) if M.MODE == "event"
+          else text_img(M.EVENT, "m900", 38, GOLD, spacing=4), W / 2, 238)
+    if EVC.get("champion"):
+        l1, l2 = EVC["champion"]["l1"], EVC["champion"]["l2"]
+    elif ch == "G":
         l1, l2 = "DEFENDS HIS", "*WORLD TITLE!*"
     else:
         l1, l2 = "THE NEW", "*WORLD CHAMPION!*"
@@ -1109,14 +1235,14 @@ def render_champion(t):
     if lt > 0.55:
         paste(fr, rich_line(l2, "anton", 120, WHITE, YELLOW, shadow=8), W / 2, 1365, scale=pop_scale(lt - 0.55, 0.28, 1.4))
     if lt > 1.2:
-        p = pill("TYPE  GG  FOR THE CHAMPION", "m900", 42, (16, 16, 18), YELLOW + (255,), padx=40, pady=22)
+        p = pill(EVC["champion"].get("cta", "TYPE  GG  BELOW") if EVC.get("champion") else "TYPE  GG  FOR THE CHAMPION", "m900", 42, (16, 16, 18), YELLOW + (255,), padx=40, pady=22)
         paste(fr, p, W / 2, 1520, scale=pop_scale(lt - 1.2, 0.25, 1.3))
     if lt > 1.7:
         paste(fr, text_img("FOLLOW FOR MORE TOP CHESS", "m900", 38, WHITE, spacing=3), W / 2, 1620,
               alpha=clamp((lt - 1.7) / 0.2))
     if lt > 2.0:
         paste(fr, wordmark(340, 1.0), W / 2, 1735, alpha=clamp((lt - 2.0) / 0.3))
-    paste(fr, text_img(M.PHOTO_CREDIT, "m400", 19, (150, 152, 160)), W / 2, 1868)
+    paste(fr, text_img(CREDIT, "m400", 19, (150, 152, 160)), W / 2, 1868)
     fr = flash_in(fr, lt, 0.10)
     if t > END - 0.5:
         fr = Image.blend(fr, Image.new("RGB", (W, H), (0, 0, 0)), clamp((t - (END - 0.5)) / 0.5) * 0.85)

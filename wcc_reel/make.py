@@ -9,6 +9,12 @@ result comes in it analyses the game with Stockfish (depth 18, about a minute; w
 --live-eval it analyses each move as it is played instead). Then: story -> timeline -> music -> 4 parallel render chunks
 (+ audio mix) -> loudness -> mux -> thumbnail -> contact sheet -> post text.
 
+Tournaments (event mode): add --event events/NAME.json and pick the board with --player:
+python3 make.py --event events/world_rapid_2026.json --game 3 --round ROUNDID --player carlsen
+python3 make.py --event events/london_rapid_2026.json --game 10 --pgn games/x.pgn \
+       --score NIEMANN=8,CARLSEN=8 --table events/london_rapid_2026_table_r10.json
+--game is then the round number. Without --score/--table the points come from the broadcast.
+
 Exit codes: 0 done, 3 still running when --max-minutes ran out (start it again), 1 error.
 Outputs: --out/gameN/ (mp4, thumbnail, post.md, contact sheet).
 """
@@ -27,6 +33,8 @@ import chess
 import chess.engine
 import chess.pgn
 
+if "--event" in sys.argv[:-1]:  # must be set before match.py is imported (render subprocesses inherit it)
+    os.environ["REEL_EVENT"] = str(Path(sys.argv[sys.argv.index("--event") + 1]).resolve())
 import match as M
 import story
 import post
@@ -56,6 +64,46 @@ def http(url, tries=4):
 
 def round_pgn(round_id):
     return http(f"https://lichess.org/api/broadcast/round/{round_id}.pgn")
+
+
+def pick_game(txt, player=None):
+    """The game of `player` from a round PGN with many boards (first game when no player is given)."""
+    f = io.StringIO(txt)
+    while True:
+        g = chess.pgn.read_game(f)
+        if g is None:
+            return None
+        if not player or player.lower() in (g.headers.get("White", "") + " " + g.headers.get("Black", "")).lower():
+            return g
+
+
+def round_no(h):
+    try:
+        return int(str(h.get("Round", "0")).split(".")[0])
+    except ValueError:
+        return 0
+
+
+def event_points(game_no):
+    """Event mode: {name: points} for the whole field before this round and after it (finished games only)."""
+    txt = http(f"https://lichess.org/api/broadcast/{M.TOUR_ID}.pgn")
+    before, after = {}, {}
+    f = io.StringIO(txt)
+    while True:
+        h = chess.pgn.read_headers(f)
+        if h is None:
+            break
+        r, res = round_no(h), h.get("Result", "*")
+        for nm in (h.get("White"), h.get("Black")):
+            before.setdefault(nm, 0.0)
+            after.setdefault(nm, 0.0)
+        if r > game_no or res not in ("1-0", "0-1", "1/2-1/2"):
+            continue
+        pw = {"1-0": 1.0, "0-1": 0.0}.get(res, 0.5)
+        for tab in ((before, after) if r < game_no else (after,)):
+            tab[h["White"]] += pw
+            tab[h["Black"]] += 1 - pw
+    return before, after
 
 
 def score_before(game_no):
@@ -146,7 +194,7 @@ def follow(round_id, work, an, poll, max_minutes, live_eval=False):
         except Exception as e:
             log(f"lichess unreachable: {e}")
             txt = ""
-        g = chess.pgn.read_game(io.StringIO(txt)) if txt.strip() else None
+        g = pick_game(txt, PLAYER) if txt.strip() else None
         if g is not None:
             res = g.headers.get("Result", "*")
             nply = len(list(g.mainline_moves()))
@@ -170,6 +218,9 @@ def follow(round_id, work, an, poll, max_minutes, live_eval=False):
         if time.time() > t_end:
             return None
         time.sleep(poll)
+
+
+PLAYER = None
 
 
 def run(cmd, logf=None):
@@ -262,7 +313,10 @@ def main():
     ap.add_argument("--round", help="Lichess broadcast round id (live mode)")
     ap.add_argument("--pgn", help="finished PGN file (offline mode)")
     ap.add_argument("--score", help="score before this game, e.g. S=6,G=5 (default: from the broadcast)")
-    ap.add_argument("--label", default=None, help="header label, default 'GAME N'")
+    ap.add_argument("--label", default=None, help="header label, default 'GAME N' ('ROUND N' for an event)")
+    ap.add_argument("--event", help="event file (tournament mode), e.g. events/world_rapid_2026.json")
+    ap.add_argument("--player", help="event mode: the board to follow, by a player's name (e.g. carlsen)")
+    ap.add_argument("--table", help="event mode, offline: JSON {name: points} for the field after this round")
     ap.add_argument("--poll", type=int, default=20)
     ap.add_argument("--live-eval", action="store_true", help="analyse moves while the game runs")
     ap.add_argument("--max-minutes", type=float, default=112)
@@ -270,6 +324,8 @@ def main():
     ap.add_argument("--work", default=str(ROOT / "work"))
     a = ap.parse_args()
 
+    global PLAYER
+    PLAYER = a.player
     n = a.game
     work = Path(a.work) / f"game{n}"
     work.mkdir(parents=True, exist_ok=True)
@@ -283,7 +339,7 @@ def main():
             log(f"STILL RUNNING: game {n} not finished after {a.max_minutes:.0f} min; start make.py again")
             sys.exit(3)
     t_end = time.time()
-    g = chess.pgn.read_game(io.StringIO(txt))
+    g = pick_game(txt, a.player)
     pgn_path = work / f"game{n}.pgn"
     pgn_path.write_text(str(g) + "\n")
     evals = an.game(g)
@@ -291,19 +347,26 @@ def main():
     json.dump(evals, open(work / f"game{n}_evals.json", "w"))
     log(f"evals ready ({len(evals)} positions) {time.time() - t_end:.0f}s after the result")
 
+    table = json.load(open(a.table)) if a.table else None
     if a.score:
         sb = {kv.split("=")[0]: float(kv.split("=")[1]) for kv in a.score.split(",")}
+    elif M.MODE == "event":
+        tb, table_live = event_points(n)
+        sb = {g.headers["White"]: tb.get(g.headers["White"], 0.0), g.headers["Black"]: tb.get(g.headers["Black"], 0.0)}
+        table = table or table_live
     else:
         sb = score_before(n)
     log("score before the game:", sb)
-    cfg = story.build(n, pgn_path, work / f"game{n}_evals.json", sb, a.label)
+    cfg = story.build(n, pgn_path, work / f"game{n}_evals.json", sb, a.label, table)
     cfg_path = work / f"game{n}.json"
     json.dump(cfg, open(cfg_path, "w"), indent=1, ensure_ascii=False)
     for e in cfg["events"]:
         log(f"  story: ply {e['p']} {e['move']} {e['kind']}")
 
     w, b = M.PLAYERS[cfg["white"]]["name"].title(), M.PLAYERS[cfg["black"]]["name"].title()
-    base = f"{w}_vs_{b}_WCC2026_Game{n}" if not a.label else f"{w}_vs_{b}_WCC2026_{a.label.title().replace(' ', '')}"
+    tag = M.EV.get("file_tag", "Event") if M.MODE == "event" else "WCC2026"
+    word = M.LABEL_PREFIX.title()
+    base = f"{w}_vs_{b}_{tag}_{word}{n}" if not a.label else f"{w}_vs_{b}_{tag}_{a.label.title().replace(' ', '')}"
     out_dir = Path(a.out) / f"game{n}"
     mp4, thumb, sheet = build(cfg_path, out_dir, base)
     post_md = out_dir / "post.md"

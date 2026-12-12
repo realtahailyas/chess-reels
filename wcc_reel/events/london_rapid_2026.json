@@ -1,0 +1,57 @@
+{
+ "event": "LONDON SUPER RAPIDPLAY 2026",
+ "title": "London Chess Classic 2026: Super Rapidplay",
+ "short": "London",
+ "place": "London, Dec 6–7",
+ "file_tag": "LondonRapid2026",
+ "tour_id": "1V1OT8Fs",
+ "rounds": 10,
+ "label_prefix": "ROUND",
+ "base_clock": 900,
+ "increment": 10,
+ "increment_from_move": 1,
+ "control_move": null,
+ "long_think": 180,
+ "time_trouble": 120,
+ "vote_final": [
+  "WHO IS THE",
+  "*RAPID KING?*"
+ ],
+ "hashtags": "#LondonChessClassic #RapidChess #ChessReels",
+ "players": {
+  "CARLSEN": {
+   "name": "CARLSEN",
+   "code": "NOR",
+   "match_names": [
+    "carlsen"
+   ],
+   "photo": "carlsen.jpg",
+   "commons": "Magnus Carlsen in 2025.jpg",
+   "credit": "Miroslav.vajdic (CC BY 4.0)"
+  },
+  "NIEMANN": {
+   "name": "NIEMANN",
+   "code": "USA",
+   "match_names": [
+    "niemann"
+   ],
+   "photo": "niemann.jpg",
+   "commons": "Hans Niemann Tata-crop.jpg",
+   "credit": "Frans Peeters (CC BY-SA 2.5)"
+  },
+  "NIHAL": {
+   "name": "NIHAL",
+   "code": "IND",
+   "match_names": [
+    "nihal"
+   ]
+  },
+  "MVL": {
+   "name": "VACHIER-LAGRAVE",
+   "code": "FRA",
+   "match_names": [
+    "vachier"
+   ]
+  }
+ }
+}
