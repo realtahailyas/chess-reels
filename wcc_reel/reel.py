@@ -194,46 +194,12 @@ def fit_text(text, fname, size, fill, max_w, shadow=0):
 
 
 # ---------------------------------------------------------------- photos
-def placeholder_photo(k):
-    """No free photo yet: a dark studio card. Left half: the player's initials (avatars, thumbnail);
-    right half: a big king in the player's colour (full-screen cards). Focus fields point at each half."""
-    w_, h_ = 2400, 1500
-    hue = [(0, 110, 130), (150, 80, 20)][M.PAIR.index(k) % 2] if k in M.PAIR else (60, 60, 80)
-    ys = np.linspace(0, 1, h_)[:, None, None]
-    xs = np.linspace(-1, 1, w_ // 2)[None, :, None]
-    glow = np.clip(1 - np.sqrt(xs ** 2 * 0.8 + (ys - 0.42) ** 2 * 2.2), 0, 1)
-    half = np.array(BG, np.float32) + np.array(hue, np.float32) * glow * 0.9
-    arr = np.concatenate([half, half], axis=1)
-    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
-    d = ImageDraw.Draw(img)
-    for i in range(16):  # faint chessboard floor
-        for j in range(3):
-            if (i + j) % 2 == 0:
-                d.rectangle((i * 150, 1050 + j * 150, i * 150 + 149, 1050 + j * 150 + 149), fill=(24, 26, 34))
-    nm = M.PLAYERS[k]["name"]
-    ini = "".join(w[0] for w in nm.replace("-", " ").split()[:2]) if " " in nm else nm[:2]
-    t = text_img(ini, "anton", 520, (236, 236, 240), shadow=14)
-    img.paste(t, (600 - t.width // 2, 620 - t.height // 2), t)
-    white = k == CFG.get("white")
-    svg = chess.svg.piece(chess.Piece(chess.KING, white), size=680)
-    king = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode(), output_width=680,
-                                                  output_height=680))).convert("RGBA")
-    sh = Image.new("RGBA", king.size, (0, 0, 0, 0))
-    sh.putalpha(king.getchannel("A").filter(ImageFilter.GaussianBlur(30)))
-    img.paste((0, 0, 0), (1800 - 340 + 20, 470 - 340 + 30), sh.getchannel("A"))
-    img.paste(king, (1800 - 340, 470 - 340), king)
-    return img
-
-
 def load_photo(k):
     pl = M.PLAYERS[k]
     f = ASSETS / "photos" / pl["photo"] if pl.get("photo") else None
-    if f is not None and f.exists():
-        img = Image.open(f).convert("RGB")
-    else:
-        pl["photo"] = None  # no photo -> no credit line for it
-        img = placeholder_photo(k)
-        pl.update(face=(600, 620), avatar=(600, 620, 760), big_focus=(1800, 600), thumb_box=(150, 150, 1050))
+    if f is None or not f.exists():  # never a placeholder: a reel always shows both players' real photos
+        sys.exit(f"NO PHOTO for {pl['name']}: add it with fetch_photos.py (needs Wikimedia), commit assets/photos")
+    img = Image.open(f).convert("RGB")
     # focus points not given: face in the upper middle
     w_, h_ = img.size
     pl.setdefault("face", (w_ // 2, int(h_ * 0.36)))

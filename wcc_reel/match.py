@@ -61,6 +61,34 @@ def _slug(name):
     return re.sub(r"[^A-Z]", "", last.upper()) or "PLAYER"
 
 
+PHOTO_LIB = Path(__file__).resolve().parent / "assets" / "photos" / "library.json"
+_LIB = None
+
+
+def library():
+    """Photo library: one entry per player (file, credit, match_names), filled by fetch_photos.py."""
+    global _LIB
+    if _LIB is None:
+        _LIB = json.load(open(PHOTO_LIB)) if PHOTO_LIB.exists() else {}
+    return _LIB
+
+
+def lib_entry(*names):
+    """The library entry whose match_names occur in any of names (lower case), or None."""
+    ns = [n.lower() for n in names if n]
+    for e in library().values():
+        if any(m in n for n in ns for m in e["match_names"]):
+            return e
+    return None
+
+
+def missing_photos(keys):
+    """Names of the given players that have no photo file. A reel never runs without both photos."""
+    photos = Path(__file__).resolve().parent / "assets" / "photos"
+    return [PLAYERS[k]["name"] for k in keys
+            if not PLAYERS[k].get("photo") or not (photos / PLAYERS[k]["photo"]).exists()]
+
+
 def key_for(name, fed=None):
     n = (name or "").lower()
     for k, p in PLAYERS.items():
@@ -68,10 +96,13 @@ def key_for(name, fed=None):
             return k
     if MODE != "event":
         raise ValueError(f"unknown player {name!r}")
-    # event mode: anyone not in the file gets a plain card (no photo, federation from the PGN)
+    # event mode: anyone not in the event file is registered from the PGN, photo from the library
     k = _slug(name)
     nm = name.split(",")[0].strip().upper() if "," in name else k
-    PLAYERS[k] = dict(name=nm, code=(fed or "").upper()[:3], role="", match_names=(n,), photo=None, credit=None)
+    e = lib_entry(n) or {}
+    PLAYERS[k] = dict(name=nm, code=(fed or "").upper()[:3], role="", match_names=(n,),
+                      photo=e.get("file"), credit=e.get("credit"),
+                      **{f: tuple(e[f]) for f in ("face", "avatar", "big_focus", "thumb_box") if f in e})
     return k
 
 
@@ -158,6 +189,11 @@ def _load_event(path):
                           photo=p.get("photo"), credit=p.get("credit"),
                           match_names=tuple(m.lower() for m in p.get("match_names", [k.lower()])),
                           **{f: tuple(p[f]) for f in ("face", "avatar", "big_focus", "thumb_box") if f in p})
+        if not PLAYERS[k]["photo"]:  # no photo in the event file: take it from the library
+            e = lib_entry(*PLAYERS[k]["match_names"], PLAYERS[k]["name"])
+            if e:
+                PLAYERS[k].update(photo=e["file"], credit=e.get("credit"),
+                                  **{f: tuple(e[f]) for f in ("face", "avatar", "big_focus", "thumb_box") if f in e})
     PAIR = tuple(list(PLAYERS)[:2]) if len(PLAYERS) >= 2 else ("A", "B")
     SCORE_ORDER = PAIR
     PHOTO_CREDIT = ""

@@ -340,6 +340,15 @@ def main():
             sys.exit(3)
     t_end = time.time()
     g = pick_game(txt, a.player)
+    if M.MODE == "event":  # both photos must exist before any work is done
+        ks = [M.key_for(g.headers.get(c, "?"), g.headers.get(c + "Fed")) for c in ("White", "Black")]
+        miss = M.missing_photos(ks)
+        if miss:
+            an.close()
+            log("NO PHOTO: " + ", ".join(miss) + ". Add the photo with fetch_photos.py where Wikimedia opens, "
+                "commit assets/photos and run again (or pick a board whose players have photos: "
+                "fetch_photos.py --check).")
+            sys.exit(4)
     pgn_path = work / f"game{n}.pgn"
     pgn_path.write_text(str(g) + "\n")
     evals = an.game(g)

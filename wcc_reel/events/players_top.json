@@ -1,0 +1,398 @@
+[
+ {
+  "key": "CARLSEN",
+  "wiki": "Magnus Carlsen",
+  "match_names": [
+   "carlsen"
+  ],
+  "commons": "Magnus Carlsen in 2025.jpg"
+ },
+ {
+  "key": "NAKAMURA",
+  "wiki": "Hikaru Nakamura",
+  "match_names": [
+   "nakamura"
+  ]
+ },
+ {
+  "key": "CARUANA",
+  "wiki": "Fabiano Caruana",
+  "match_names": [
+   "caruana"
+  ]
+ },
+ {
+  "key": "GUKESH",
+  "wiki": "Gukesh Dommaraju",
+  "match_names": [
+   "gukesh"
+  ]
+ },
+ {
+  "key": "PRAGGNANANDHAA",
+  "wiki": "Rameshbabu Praggnanandhaa",
+  "match_names": [
+   "praggnanandhaa"
+  ]
+ },
+ {
+  "key": "ERIGAISI",
+  "wiki": "Arjun Erigaisi",
+  "match_names": [
+   "erigaisi"
+  ]
+ },
+ {
+  "key": "ABDUSATTOROV",
+  "wiki": "Nodirbek Abdusattorov",
+  "match_names": [
+   "abdusattorov"
+  ]
+ },
+ {
+  "key": "FIROUZJA",
+  "wiki": "Alireza Firouzja",
+  "match_names": [
+   "firouzja"
+  ]
+ },
+ {
+  "key": "SO",
+  "wiki": "Wesley So",
+  "match_names": [
+   "so, wesley",
+   "wesley so"
+  ]
+ },
+ {
+  "key": "GIRI",
+  "wiki": "Anish Giri",
+  "match_names": [
+   "giri, anish",
+   "anish giri"
+  ]
+ },
+ {
+  "key": "NEPOMNIACHTCHI",
+  "wiki": "Ian Nepomniachtchi",
+  "match_names": [
+   "nepomniachtchi"
+  ]
+ },
+ {
+  "key": "VACHIERLAGRAVE",
+  "wiki": "Maxime Vachier-Lagrave",
+  "match_names": [
+   "vachier"
+  ]
+ },
+ {
+  "key": "ARONIAN",
+  "wiki": "Levon Aronian",
+  "match_names": [
+   "aronian"
+  ]
+ },
+ {
+  "key": "NIEMANN",
+  "wiki": "Hans Niemann",
+  "match_names": [
+   "niemann"
+  ],
+  "commons": "Hans Niemann Tata-crop.jpg"
+ },
+ {
+  "key": "KEYMER",
+  "wiki": "Vincent Keymer",
+  "match_names": [
+   "keymer"
+  ]
+ },
+ {
+  "key": "SINDAROV",
+  "wiki": "Javokhir Sindarov",
+  "match_names": [
+   "sindarov"
+  ]
+ },
+ {
+  "key": "WEIYI",
+  "wiki": "Wei Yi",
+  "match_names": [
+   "wei, yi",
+   "wei yi"
+  ]
+ },
+ {
+  "key": "DING",
+  "wiki": "Ding Liren",
+  "match_names": [
+   "ding, liren",
+   "ding liren"
+  ]
+ },
+ {
+  "key": "DUDA",
+  "wiki": "Jan-Krzysztof Duda",
+  "match_names": [
+   "duda, jan",
+   "jan-krzysztof duda"
+  ]
+ },
+ {
+  "key": "DUBOV",
+  "wiki": "Daniil Dubov",
+  "match_names": [
+   "dubov"
+  ]
+ },
+ {
+  "key": "LEQUANGLIEM",
+  "wiki": "Lê Quang Liêm",
+  "match_names": [
+   "le, quang",
+   "quang liem"
+  ]
+ },
+ {
+  "key": "SARIN",
+  "wiki": "Nihal Sarin",
+  "match_names": [
+   "sarin",
+   "nihal"
+  ]
+ },
+ {
+  "key": "MAMEDYAROV",
+  "wiki": "Shakhriyar Mamedyarov",
+  "match_names": [
+   "mamedyarov"
+  ]
+ },
+ {
+  "key": "RAPPORT",
+  "wiki": "Richárd Rapport",
+  "match_names": [
+   "rapport"
+  ]
+ },
+ {
+  "key": "ARAVINDH",
+  "wiki": "Aravindh Chithambaram",
+  "match_names": [
+   "aravindh"
+  ]
+ },
+ {
+  "key": "YAKUBBOEV",
+  "wiki": "Nodirbek Yakubboev",
+  "match_names": [
+   "yakubboev"
+  ]
+ },
+ {
+  "key": "MAGHSOODLOO",
+  "wiki": "Parham Maghsoodloo",
+  "match_names": [
+   "maghsoodloo"
+  ]
+ },
+ {
+  "key": "GRISCHUK",
+  "wiki": "Alexander Grischuk",
+  "match_names": [
+   "grischuk"
+  ]
+ },
+ {
+  "key": "ARTEMIEV",
+  "wiki": "Vladislav Artemiev",
+  "match_names": [
+   "artemiev"
+  ]
+ },
+ {
+  "key": "ESIPENKO",
+  "wiki": "Andrey Esipenko",
+  "match_names": [
+   "esipenko"
+  ]
+ },
+ {
+  "key": "FEDOSEEV",
+  "wiki": "Vladimir Fedoseev",
+  "match_names": [
+   "fedoseev"
+  ]
+ },
+ {
+  "key": "RADJABOV",
+  "wiki": "Teimour Radjabov",
+  "match_names": [
+   "radjabov"
+  ]
+ },
+ {
+  "key": "SHANKLAND",
+  "wiki": "Sam Shankland",
+  "match_names": [
+   "shankland"
+  ]
+ },
+ {
+  "key": "DOMINGUEZ",
+  "wiki": "Leinier Domínguez",
+  "match_names": [
+   "dominguez perez",
+   "dominguez, leinier",
+   "leinier dominguez"
+  ]
+ },
+ {
+  "key": "TABATABAEI",
+  "wiki": "Amin Tabatabaei",
+  "match_names": [
+   "tabatabaei"
+  ]
+ },
+ {
+  "key": "VANFOREEST",
+  "wiki": "Jorden van Foreest",
+  "match_names": [
+   "foreest, jorden",
+   "jorden van foreest"
+  ]
+ },
+ {
+  "key": "YUYANGYI",
+  "wiki": "Yu Yangyi",
+  "match_names": [
+   "yu, yangyi",
+   "yu yangyi"
+  ]
+ },
+ {
+  "key": "SALEH",
+  "wiki": "Salem Saleh",
+  "match_names": [
+   "saleh"
+  ]
+ },
+ {
+  "key": "WOJTASZEK",
+  "wiki": "Radosław Wojtaszek",
+  "match_names": [
+   "wojtaszek"
+  ]
+ },
+ {
+  "key": "KARJAKIN",
+  "wiki": "Sergey Karjakin",
+  "match_names": [
+   "karjakin"
+  ]
+ },
+ {
+  "key": "SVIDLER",
+  "wiki": "Peter Svidler",
+  "match_names": [
+   "svidler"
+  ]
+ },
+ {
+  "key": "MURZIN",
+  "wiki": "Volodar Murzin",
+  "match_names": [
+   "murzin"
+  ]
+ },
+ {
+  "key": "HOUYIFAN",
+  "wiki": "Hou Yifan",
+  "match_names": [
+   "hou, yifan",
+   "hou yifan"
+  ]
+ },
+ {
+  "key": "JUWENJUN",
+  "wiki": "Ju Wenjun",
+  "match_names": [
+   "ju, wenjun",
+   "ju wenjun"
+  ]
+ },
+ {
+  "key": "HUMPY",
+  "wiki": "Koneru Humpy",
+  "match_names": [
+   "humpy"
+  ]
+ },
+ {
+  "key": "DESHMUKH",
+  "wiki": "Divya Deshmukh",
+  "match_names": [
+   "deshmukh"
+  ]
+ },
+ {
+  "key": "GORYACHKINA",
+  "wiki": "Aleksandra Goryachkina",
+  "match_names": [
+   "goryachkina"
+  ]
+ },
+ {
+  "key": "LAGNO",
+  "wiki": "Kateryna Lagno",
+  "match_names": [
+   "lagno"
+  ]
+ },
+ {
+  "key": "ASSAUBAYEVA",
+  "wiki": "Bibisara Assaubayeva",
+  "match_names": [
+   "assaubayeva"
+  ]
+ },
+ {
+  "key": "TANZHONGYI",
+  "wiki": "Tan Zhongyi",
+  "match_names": [
+   "tan, zhongyi",
+   "tan zhongyi"
+  ]
+ },
+ {
+  "key": "LEITINGJIE",
+  "wiki": "Lei Tingjie",
+  "match_names": [
+   "lei, tingjie",
+   "lei tingjie"
+  ]
+ },
+ {
+  "key": "VAISHALI",
+  "wiki": "Vaishali Rameshbabu",
+  "match_names": [
+   "vaishali"
+  ]
+ },
+ {
+  "key": "KOSTENIUK",
+  "wiki": "Alexandra Kosteniuk",
+  "match_names": [
+   "kosteniuk"
+  ]
+ },
+ {
+  "key": "MUZYCHUK",
+  "wiki": "Anna Muzychuk",
+  "match_names": [
+   "muzychuk, anna",
+   "anna muzychuk"
+  ]
+ }
+]

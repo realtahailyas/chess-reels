@@ -37,3 +37,19 @@ and no photo credit. `fetch_photos.py events/NAME.json` downloads the `commons` 
 access to Wikimedia, e.g. the `chessreel` cloud environment). Only free-licensed photos, credited.
 
 The approved World Championship reels are unchanged when no event file is given.
+
+## Player photos (required)
+
+A reel never runs with a placeholder: `make.py` stops with exit code 4 and the message
+`NO PHOTO: <names>` before any work if either player has no photo file.
+
+Photos come from the library `assets/photos/library.json` (filled by `fetch_photos.py`), or from
+`photo` in the event file. The library matches players by `match_names` in the PGN name, so
+players not in the event file still get their photo.
+
+- Fill or extend the library (needs en.wikipedia.org, commons.wikimedia.org, upload.wikimedia.org;
+  the chessreel environment has them): `python3 fetch_photos.py events/players_top.json`, then
+  look at the crops on a contact sheet and commit `assets/photos/`.
+- Before choosing a board in a scheduled run (offline):
+  `python3 fetch_photos.py --check "Carlsen, Magnus" "Nakamura, Hikaru"` (exit 1 if any is missing),
+  then pass a board whose two players both have photos with `--player`.

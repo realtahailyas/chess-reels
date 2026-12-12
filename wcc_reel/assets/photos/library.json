@@ -1,0 +1,24 @@
+{
+ "GUKESH": {
+  "file": "gukesh.jpg",
+  "commons": "Gukesh in 2024 (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gukesh_in_2024_(cropped).jpg",
+  "author": "Frans Peeters",
+  "license": "CC BY-SA 2.0",
+  "credit": "Frans Peeters (CC BY-SA 2.0)",
+  "match_names": [
+   "gukesh"
+  ]
+ },
+ "SINDAROV": {
+  "file": "sindarov.jpg",
+  "commons": "Javokhir Sindarov (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Javokhir_Sindarov_(cropped).jpg",
+  "author": "MiroJP",
+  "license": "CC BY-SA 4.0",
+  "credit": "MiroJP (CC BY-SA 4.0)",
+  "match_names": [
+   "sindarov"
+  ]
+ }
+}
