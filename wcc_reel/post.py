@@ -105,7 +105,45 @@ def write_event(cfg):
     return "\n".join(out)
 
 
+def write_classic(cfg):
+    """A famous old game (make.py --classic): no standings, where and when it was played instead."""
+    import datetime
+    s, ev, evc = cfg["summary"], M.EV, cfg.get("event_cards") or {}
+    w, b, win = s["white"], s["black"], s["winner"]
+    year, place, short = ev.get("year", ""), ev.get("place", ""), ev.get("short", "").title()
+    nick = ev.get("title", "")
+    ago = datetime.date.today().year - int(year) if str(year).isdigit() else 0
+    if win:
+        lose = M.other(win)
+        colour = "White" if win == w else "Black"
+        hook = f"{nick.upper()}! {_n(win)} beats {_n(lose)} with {colour}, {place} {year}. 🔥"
+        titles = [f"{nick}: {_n(win)} vs {_n(lose)}, {year} ♟️🔥",
+                  f"{_n(win)} Beats {_n(lose)} In {s['nmoves']} Moves ({place}, {year}) 😱",
+                  f"Played {ago} Years Ago And Still Unbelievable: {_n(w)} vs {_n(b)} ♟️"]
+        result_line = f"{_n(w)} (White) vs {_n(b)} (Black), {cfg['result']} in {s['nmoves']} moves"
+    else:
+        hook = f"{nick.upper()}: {_n(w)} and {_n(b)}, {place} {year}. 🤝"
+        titles = [f"{nick}: {_n(w)} vs {_n(b)}, {year} ♟️",
+                  f"{_n(w)} vs {_n(b)}: {s['nmoves']} Moves Of History ({place}, {year}) 🔥",
+                  f"Played {ago} Years Ago: {_n(w)} vs {_n(b)} ♟️"]
+        result_line = f"{_n(w)} (White) vs {_n(b)} (Black), ½-½ in {s['nmoves']} moves"
+    v = " ".join(evc.get("vote", ["WHO WAS THE", "GREATER LEGEND?"])).replace("*", "").capitalize()
+    cta = f"{v} 👇\nComment 1 for {_n(w)}\nComment 2 for {_n(b)}"
+    credit = M.photo_credit([w, b])
+    names = " ".join("#" + re.sub(r"[^A-Za-z]", "", M.PLAYERS[k]["name"].title()) for k in (w, b))
+    tags = f"#Chess {names} {M.HASHTAGS}"
+    desc = "\n".join([hook, "", f"{short}, {place}, {year}" + (f" ({ago} years ago)" if ago > 1 else ""),
+                      result_line, ""] + _bullets(cfg)
+                     + ["", cta, "", "Follow for a chess legend every day ♟️", "", tags] + (["", credit] if credit else []))
+    out = [f"# Facebook post: {nick} ({year})", "", "**Title (recommended)**", f"> {titles[0]}", "",
+           "**2 more options:**"] + [f"- {t}" for t in titles[1:]] + [
+        "", "**Description**", "```", desc, "```", "", f"**Hashtags:** {tags}", ""]
+    return "\n".join(out)
+
+
 def write(cfg):
+    if M.CLASSIC:
+        return write_classic(cfg)
     if M.MODE == "event":
         return write_event(cfg)
     s = cfg["summary"]

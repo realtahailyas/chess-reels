@@ -53,3 +53,21 @@ players not in the event file still get their photo.
 - Before choosing a board in a scheduled run (offline):
   `python3 fetch_photos.py --check "Carlsen, Magnus" "Nakamura, Hikaru"` (exit 1 if any is missing),
   then pass a board whose two players both have photos with `--player`.
+
+## Famous old games (classics)
+
+For the days with no live game between well-known GMs, a reel can show a famous old game in the
+same format: `python3 make.py --classic byrne-fischer-1956` (output in `--out/classic_ID/`).
+
+- The games: `events/classics.json` (35 games, 1851 to 2023: players, event, city, year, a short
+  name for the game, the chessgames.com page the moves came from) and the PGNs in `games/classics/`.
+- The reel shows the game's name at the top, the year and the event instead of round and points,
+  no clocks (old PGNs have no clock times), and the players' world-champion number where they
+  have one. The end cards show the city, the year and how many years ago it was played.
+  Long games play faster, so every classic reel stays under 3 minutes.
+- Photos: the same rule as above (exit 4 without both photos). Fill the classic players once with
+  `python3 fetch_photos.py events/players_classic.json` where Wikimedia opens, check the crops and
+  commit `assets/photos/`. A few 19th-century players may have no free photo; their games are skipped.
+- Picking the day's game: `python3 classics.py --next USED.json` prints the first game that is not
+  in USED.json (a JSON list of ids already posted) and whose two players have photos.
+  `python3 classics.py --list` shows every game and whether its photos are there.

@@ -15,7 +15,10 @@ python3 make.py --event events/london_rapid_2026.json --game 10 --pgn games/x.pg
        --score NIEMANN=8,CARLSEN=8 --table events/london_rapid_2026_table_r10.json
 --game is then the round number. Without --score/--table the points come from the broadcast.
 
-Exit codes: 0 done, 3 still running when --max-minutes ran out (start it again), 1 error.
+Famous old games (days with no live top-GM game): python3 make.py --classic byrne-fischer-1956
+The ids are in events/classics.json (python3 classics.py --list); output goes to --out/classic_ID/.
+
+Exit codes: 0 done, 3 still running when --max-minutes ran out (start it again), 4 no photo, 1 error.
 Outputs: --out/gameN/ (mp4, thumbnail, post.md, contact sheet).
 """
 import argparse
@@ -33,7 +36,14 @@ import chess
 import chess.engine
 import chess.pgn
 
-if "--event" in sys.argv[:-1]:  # must be set before match.py is imported (render subprocesses inherit it)
+CLASSIC = None  # (event file, catalog entry) with --classic
+if "--classic" in sys.argv[:-1]:  # a famous old game: a one-game event file, written before match.py is imported
+    import classics
+    _w = next((sys.argv[i + 1] for i, x in enumerate(sys.argv[:-1]) if x == "--work"), str(Path(__file__).resolve().parent / "work"))
+    _cid = sys.argv[sys.argv.index("--classic") + 1]
+    CLASSIC = classics.write_event(_cid, Path(_w) / f"classic_{_cid}")
+    os.environ["REEL_EVENT"] = str(CLASSIC[0].resolve())
+elif "--event" in sys.argv[:-1]:  # must be set before match.py is imported (render subprocesses inherit it)
     os.environ["REEL_EVENT"] = str(Path(sys.argv[sys.argv.index("--event") + 1]).resolve())
 import match as M
 import story
@@ -309,7 +319,8 @@ def contact_sheet(mp4, cfg_path, dst):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--game", type=int, required=True)
+    ap.add_argument("--game", type=int, help="game (WCC) or round (event) number; not with --classic")
+    ap.add_argument("--classic", help="a famous old game by its id in events/classics.json")
     ap.add_argument("--round", help="Lichess broadcast round id (live mode)")
     ap.add_argument("--pgn", help="finished PGN file (offline mode)")
     ap.add_argument("--score", help="score before this game, e.g. S=6,G=5 (default: from the broadcast)")
@@ -326,8 +337,15 @@ def main():
 
     global PLAYER
     PLAYER = a.player
+    if CLASSIC:
+        g_ = CLASSIC[1]
+        a.game, a.pgn, a.label = 1, str(ROOT / g_["pgn"]), str(g_["year"])
+        a.score = f"{g_['white']}=0,{g_['black']}=0"
+    elif a.game is None:
+        ap.error("--game is required (or --classic ID)")
     n = a.game
-    work = Path(a.work) / f"game{n}"
+    slot = f"classic_{CLASSIC[1]['id']}" if CLASSIC else f"game{n}"
+    work = Path(a.work) / slot
     work.mkdir(parents=True, exist_ok=True)
     an = Analyser(work / "eval_cache.json")
     if a.pgn:
@@ -376,7 +394,9 @@ def main():
     tag = M.EV.get("file_tag", "Event") if M.MODE == "event" else "WCC2026"
     word = M.LABEL_PREFIX.title()
     base = f"{w}_vs_{b}_{tag}_{word}{n}" if not a.label else f"{w}_vs_{b}_{tag}_{a.label.title().replace(' ', '')}"
-    out_dir = Path(a.out) / f"game{n}"
+    if CLASSIC:
+        base = base.replace(" ", "").replace(".", "")
+    out_dir = Path(a.out) / slot
     mp4, thumb, sheet = build(cfg_path, out_dir, base)
     post_md = out_dir / "post.md"
     post_md.write_text(post.write(cfg))

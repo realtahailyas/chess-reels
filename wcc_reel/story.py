@@ -9,6 +9,7 @@ Stockfish evals (turning points, the moment it became winning), material
 (queen trades, sacrifices), promotions, passed pawns and the result.
 """
 import argparse
+import datetime
 import json
 import math
 from pathlib import Path
@@ -359,7 +360,12 @@ def build(game_no, pgn_path, evals_path, score_before, label=None, table=None):
     state = M.match_state(game_no, after)
     event_cards = event_texts(game_no, after, winner, name, table) if M.MODE == "event" else None
     winner_tt = [e for e in events if e["kind"] == "time_trouble" and e["info"]["who"] == winner and e["info"]["clock"] < 120]
-    if state["kind"] == "event":
+    if M.CLASSIC:  # a famous old game: the year in the box, the city on its label
+        ev_ = M.EV
+        thumb = dict(kind="score", box=str(ev_.get("year", "")), label=ev_.get("place", "").upper(),
+                     line1=name[winner] if winner else f"{nmoves}-MOVE BATTLE",
+                     line2=f"*BEATS {name[M.other(winner)]}!*" if winner else "*HONOURS EVEN*")
+    elif state["kind"] == "event":
         hero = winner or (event_cards.get("champion") or {}).get("key")
         if hero and winner_tt:
             thumb = dict(kind="clock", clock=fmt_clock(winner_tt[0]["info"]["clock"]),
@@ -421,6 +427,13 @@ def build(game_no, pgn_path, evals_path, score_before, label=None, table=None):
 def event_texts(game_no, after, winner, name, table=None):
     """End-card texts for a tournament round (event mode)."""
     ev = M.EV
+    if M.CLASSIC:  # a famous old game: no standings, the story of the game instead
+        ago = datetime.date.today().year - int(ev.get("year", datetime.date.today().year))
+        return dict(score_title="THE RESULT", pill=f"{ev.get('place', '').upper()} · {ev.get('year', '')}",
+                    line1=f"PLAYED {ago} YEARS AGO" if ago > 1 else ev.get("short", "").upper(),
+                    line2=ev.get("event", "").upper(),
+                    vote=ev.get("vote") or ["WHO WAS THE", "*GREATER LEGEND?*"],
+                    next_label=ev.get("next_label") or "FOLLOW FOR DAILY CHESS LEGENDS")
     short = ev.get("short", "THE EVENT").upper()
     left = M.GAMES - game_no
     final = left <= 0

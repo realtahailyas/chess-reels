@@ -1,0 +1,694 @@
+{
+ "players": {
+  "ANDERSSEN": {
+   "name": "ANDERSSEN",
+   "match_names": [
+    "anderssen"
+   ],
+   "role": ""
+  },
+  "KIESERITZKY": {
+   "name": "KIESERITZKY",
+   "match_names": [
+    "kieseritzky"
+   ],
+   "role": ""
+  },
+  "DUFRESNE": {
+   "name": "DUFRESNE",
+   "match_names": [
+    "dufresne"
+   ],
+   "role": ""
+  },
+  "ZUKERTORT": {
+   "name": "ZUKERTORT",
+   "match_names": [
+    "zukertort"
+   ],
+   "role": ""
+  },
+  "BLACKBURNE": {
+   "name": "BLACKBURNE",
+   "match_names": [
+    "blackburne"
+   ],
+   "role": ""
+  },
+  "EMLASKER": {
+   "name": "LASKER",
+   "match_names": [
+    "emanuel lasker"
+   ],
+   "role": "2ND WORLD CHAMPION"
+  },
+  "BAUER": {
+   "name": "BAUER",
+   "match_names": [
+    "johann hermann bauer"
+   ],
+   "role": ""
+  },
+  "STEINITZ": {
+   "name": "STEINITZ",
+   "match_names": [
+    "steinitz"
+   ],
+   "role": "1ST WORLD CHAMPION"
+  },
+  "BARDELEBEN": {
+   "name": "BARDELEBEN",
+   "match_names": [
+    "bardeleben"
+   ],
+   "role": ""
+  },
+  "ROTLEWI": {
+   "name": "ROTLEWI",
+   "match_names": [
+    "rotlewi"
+   ],
+   "role": ""
+  },
+  "RUBINSTEIN": {
+   "name": "RUBINSTEIN",
+   "match_names": [
+    "rubinstein"
+   ],
+   "role": ""
+  },
+  "LEVITSKY": {
+   "name": "LEVITSKY",
+   "match_names": [
+    "levitsky"
+   ],
+   "role": ""
+  },
+  "MARSHALL": {
+   "name": "MARSHALL",
+   "match_names": [
+    "frank james marshall"
+   ],
+   "role": ""
+  },
+  "EDLASKER": {
+   "name": "ED. LASKER",
+   "match_names": [
+    "edward lasker"
+   ],
+   "role": ""
+  },
+  "THOMAS": {
+   "name": "THOMAS",
+   "match_names": [
+    "george alan thomas"
+   ],
+   "role": ""
+  },
+  "CAPABLANCA": {
+   "name": "CAPABLANCA",
+   "match_names": [
+    "capablanca"
+   ],
+   "role": "3RD WORLD CHAMPION"
+  },
+  "RETI": {
+   "name": "RETI",
+   "match_names": [
+    "richard reti"
+   ],
+   "role": ""
+  },
+  "ALEKHINE": {
+   "name": "ALEKHINE",
+   "match_names": [
+    "alekhine"
+   ],
+   "role": "4TH WORLD CHAMPION"
+  },
+  "BOGOLJUBOV": {
+   "name": "BOGOLJUBOV",
+   "match_names": [
+    "bogoljubov"
+   ],
+   "role": ""
+  },
+  "EUWE": {
+   "name": "EUWE",
+   "match_names": [
+    "max euwe"
+   ],
+   "role": "5TH WORLD CHAMPION"
+  },
+  "BOTVINNIK": {
+   "name": "BOTVINNIK",
+   "match_names": [
+    "botvinnik"
+   ],
+   "role": "6TH WORLD CHAMPION"
+  },
+  "DBYRNE": {
+   "name": "D. BYRNE",
+   "match_names": [
+    "donald byrne"
+   ],
+   "role": ""
+  },
+  "RBYRNE": {
+   "name": "R. BYRNE",
+   "match_names": [
+    "robert eugene byrne",
+    "robert byrne"
+   ],
+   "role": ""
+  },
+  "FISCHER": {
+   "name": "FISCHER",
+   "match_names": [
+    "fischer"
+   ],
+   "role": "11TH WORLD CHAMPION"
+  },
+  "TAL": {
+   "name": "TAL",
+   "match_names": [
+    "mikhail tal"
+   ],
+   "role": "8TH WORLD CHAMPION"
+  },
+  "SMYSLOV": {
+   "name": "SMYSLOV",
+   "match_names": [
+    "smyslov"
+   ],
+   "role": "7TH WORLD CHAMPION"
+  },
+  "SPASSKY": {
+   "name": "SPASSKY",
+   "match_names": [
+    "spassky"
+   ],
+   "role": "10TH WORLD CHAMPION"
+  },
+  "BRONSTEIN": {
+   "name": "BRONSTEIN",
+   "match_names": [
+    "bronstein"
+   ],
+   "role": ""
+  },
+  "PETROSIAN": {
+   "name": "PETROSIAN",
+   "match_names": [
+    "tigran petrosian"
+   ],
+   "role": "9TH WORLD CHAMPION"
+  },
+  "KARPOV": {
+   "name": "KARPOV",
+   "match_names": [
+    "karpov"
+   ],
+   "role": "12TH WORLD CHAMPION"
+  },
+  "KASPAROV": {
+   "name": "KASPAROV",
+   "match_names": [
+    "kasparov"
+   ],
+   "role": "13TH WORLD CHAMPION"
+  },
+  "LAUTIER": {
+   "name": "LAUTIER",
+   "match_names": [
+    "lautier"
+   ],
+   "role": ""
+  },
+  "SHIROV": {
+   "name": "SHIROV",
+   "match_names": [
+    "shirov"
+   ],
+   "role": ""
+  },
+  "JPOLGAR": {
+   "name": "POLGAR",
+   "match_names": [
+    "judit polgar"
+   ],
+   "role": ""
+  },
+  "TOPALOV": {
+   "name": "TOPALOV",
+   "match_names": [
+    "topalov"
+   ],
+   "role": ""
+  },
+  "KRAMNIK": {
+   "name": "KRAMNIK",
+   "match_names": [
+    "kramnik"
+   ],
+   "role": "14TH WORLD CHAMPION"
+  },
+  "LEKO": {
+   "name": "LEKO",
+   "match_names": [
+    "leko"
+   ],
+   "role": ""
+  },
+  "ANAND": {
+   "name": "ANAND",
+   "match_names": [
+    "viswanathan anand"
+   ],
+   "role": "15TH WORLD CHAMPION"
+  },
+  "ARONIAN": {
+   "name": "ARONIAN",
+   "match_names": [
+    "aronian"
+   ],
+   "role": ""
+  },
+  "CARLSEN": {
+   "name": "CARLSEN",
+   "match_names": [
+    "carlsen"
+   ],
+   "role": "16TH WORLD CHAMPION"
+  },
+  "KARJAKIN": {
+   "name": "KARJAKIN",
+   "match_names": [
+    "karjakin"
+   ],
+   "role": ""
+  },
+  "NEPOMNIACHTCHI": {
+   "name": "NEPOMNIACHTCHI",
+   "match_names": [
+    "nepomniachtchi"
+   ],
+   "role": ""
+  },
+  "DING": {
+   "name": "DING LIREN",
+   "match_names": [
+    "ding liren",
+    "ding, liren"
+   ],
+   "role": "17TH WORLD CHAMPION"
+  }
+ },
+ "games": [
+  {
+   "id": "anderssen-kieseritzky-1851",
+   "white": "ANDERSSEN",
+   "black": "KIESERITZKY",
+   "event": "CASUAL GAME",
+   "place": "LONDON",
+   "year": 1851,
+   "nickname": "THE IMMORTAL GAME",
+   "pgn": "games/classics/anderssen-kieseritzky-1851.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1018910"
+  },
+  {
+   "id": "anderssen-dufresne-1852",
+   "white": "ANDERSSEN",
+   "black": "DUFRESNE",
+   "event": "CASUAL GAME",
+   "place": "BERLIN",
+   "year": 1852,
+   "nickname": "THE EVERGREEN GAME",
+   "pgn": "games/classics/anderssen-dufresne-1852.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1018961"
+  },
+  {
+   "id": "zukertort-blackburne-1883",
+   "white": "ZUKERTORT",
+   "black": "BLACKBURNE",
+   "event": "LONDON 1883",
+   "place": "LONDON",
+   "year": 1883,
+   "nickname": "ZUKERTORT'S IMMORTAL",
+   "pgn": "games/classics/zukertort-blackburne-1883.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1001854"
+  },
+  {
+   "id": "lasker-bauer-1889",
+   "white": "EMLASKER",
+   "black": "BAUER",
+   "event": "AMSTERDAM 1889",
+   "place": "AMSTERDAM",
+   "year": 1889,
+   "nickname": "THE DOUBLE BISHOP SACRIFICE",
+   "pgn": "games/classics/lasker-bauer-1889.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1026352"
+  },
+  {
+   "id": "steinitz-bardeleben-1895",
+   "white": "STEINITZ",
+   "black": "BARDELEBEN",
+   "event": "HASTINGS 1895",
+   "place": "HASTINGS",
+   "year": 1895,
+   "nickname": "STEINITZ'S HASTINGS BRILLIANCY",
+   "pgn": "games/classics/steinitz-bardeleben-1895.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1132699"
+  },
+  {
+   "id": "rotlewi-rubinstein-1907",
+   "white": "ROTLEWI",
+   "black": "RUBINSTEIN",
+   "event": "LODZ 1907",
+   "place": "LODZ",
+   "year": 1907,
+   "nickname": "RUBINSTEIN'S IMMORTAL",
+   "pgn": "games/classics/rotlewi-rubinstein-1907.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1119679"
+  },
+  {
+   "id": "levitsky-marshall-1912",
+   "white": "LEVITSKY",
+   "black": "MARSHALL",
+   "event": "BRESLAU 1912",
+   "place": "BRESLAU",
+   "year": 1912,
+   "nickname": "THE GOLD COIN GAME",
+   "pgn": "games/classics/levitsky-marshall-1912.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1094915"
+  },
+  {
+   "id": "edlasker-thomas-1912",
+   "white": "EDLASKER",
+   "black": "THOMAS",
+   "event": "CASUAL GAME",
+   "place": "LONDON",
+   "year": 1912,
+   "nickname": "THE GREAT KING HUNT",
+   "pgn": "games/classics/edlasker-thomas-1912.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1259009"
+  },
+  {
+   "id": "lasker-capablanca-1914",
+   "white": "EMLASKER",
+   "black": "CAPABLANCA",
+   "event": "ST. PETERSBURG 1914",
+   "place": "ST. PETERSBURG",
+   "year": 1914,
+   "nickname": "LASKER BEATS CAPABLANCA",
+   "pgn": "games/classics/lasker-capablanca-1914.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1258181"
+  },
+  {
+   "id": "capablanca-marshall-1918",
+   "white": "CAPABLANCA",
+   "black": "MARSHALL",
+   "event": "NEW YORK 1918",
+   "place": "NEW YORK",
+   "year": 1918,
+   "nickname": "THE FIRST MARSHALL ATTACK",
+   "pgn": "games/classics/capablanca-marshall-1918.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1095025"
+  },
+  {
+   "id": "bogoljubov-alekhine-1922",
+   "white": "BOGOLJUBOV",
+   "black": "ALEKHINE",
+   "event": "HASTINGS 1922",
+   "place": "HASTINGS",
+   "year": 1922,
+   "nickname": "ALEKHINE'S HASTINGS MASTERPIECE",
+   "pgn": "games/classics/bogoljubov-alekhine-1922.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1012099"
+  },
+  {
+   "id": "reti-capablanca-1924",
+   "white": "RETI",
+   "black": "CAPABLANCA",
+   "event": "NEW YORK 1924",
+   "place": "NEW YORK",
+   "year": 1924,
+   "nickname": "RETI ENDS CAPABLANCA'S RUN",
+   "pgn": "games/classics/reti-capablanca-1924.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1102101"
+  },
+  {
+   "id": "reti-alekhine-1925",
+   "white": "RETI",
+   "black": "ALEKHINE",
+   "event": "BADEN-BADEN 1925",
+   "place": "BADEN-BADEN",
+   "year": 1925,
+   "nickname": "ALEKHINE'S BADEN-BADEN BRILLIANCY",
+   "pgn": "games/classics/reti-alekhine-1925.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1012326"
+  },
+  {
+   "id": "euwe-alekhine-1935",
+   "white": "EUWE",
+   "black": "ALEKHINE",
+   "event": "WORLD CHAMPIONSHIP 1935",
+   "place": "ZANDVOORT",
+   "year": 1935,
+   "nickname": "THE PEARL OF ZANDVOORT",
+   "pgn": "games/classics/euwe-alekhine-1935.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1013180"
+  },
+  {
+   "id": "botvinnik-capablanca-1938",
+   "white": "BOTVINNIK",
+   "black": "CAPABLANCA",
+   "event": "AVRO 1938",
+   "place": "THE NETHERLANDS",
+   "year": 1938,
+   "nickname": "BOTVINNIK'S AVRO MASTERPIECE",
+   "pgn": "games/classics/botvinnik-capablanca-1938.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1031957"
+  },
+  {
+   "id": "byrne-fischer-1956",
+   "white": "DBYRNE",
+   "black": "FISCHER",
+   "event": "ROSENWALD TROPHY",
+   "place": "NEW YORK",
+   "year": 1956,
+   "nickname": "THE GAME OF THE CENTURY",
+   "pgn": "games/classics/byrne-fischer-1956.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1008361"
+  },
+  {
+   "id": "tal-smyslov-1959",
+   "white": "TAL",
+   "black": "SMYSLOV",
+   "event": "CANDIDATES 1959",
+   "place": "BLED",
+   "year": 1959,
+   "nickname": "TAL'S CANDIDATES ATTACK",
+   "pgn": "games/classics/tal-smyslov-1959.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1139475"
+  },
+  {
+   "id": "tal-botvinnik-1960",
+   "white": "TAL",
+   "black": "BOTVINNIK",
+   "event": "WORLD CHAMPIONSHIP 1960",
+   "place": "MOSCOW",
+   "year": 1960,
+   "nickname": "TAL STUNS BOTVINNIK",
+   "pgn": "games/classics/tal-botvinnik-1960.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1032529"
+  },
+  {
+   "id": "spassky-bronstein-1960",
+   "white": "SPASSKY",
+   "black": "BRONSTEIN",
+   "event": "USSR CHAMPIONSHIP 1960",
+   "place": "LENINGRAD",
+   "year": 1960,
+   "nickname": "SPASSKY'S KING'S GAMBIT",
+   "pgn": "games/classics/spassky-bronstein-1960.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1034110"
+  },
+  {
+   "id": "rbyrne-fischer-1963",
+   "white": "RBYRNE",
+   "black": "FISCHER",
+   "event": "US CHAMPIONSHIP 1963/64",
+   "place": "NEW YORK",
+   "year": 1963,
+   "nickname": "FISCHER'S 21-MOVE MASTERPIECE",
+   "pgn": "games/classics/rbyrne-fischer-1963.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1008419"
+  },
+  {
+   "id": "petrosian-spassky-1966",
+   "white": "PETROSIAN",
+   "black": "SPASSKY",
+   "event": "WORLD CHAMPIONSHIP 1966",
+   "place": "MOSCOW",
+   "year": 1966,
+   "nickname": "PETROSIAN'S TITLE MATCH GEM",
+   "pgn": "games/classics/petrosian-spassky-1966.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1106725"
+  },
+  {
+   "id": "fischer-spassky-1972-g6",
+   "white": "FISCHER",
+   "black": "SPASSKY",
+   "event": "WORLD CHAMPIONSHIP 1972",
+   "place": "REYKJAVIK",
+   "year": 1972,
+   "nickname": "THE GAME SPASSKY APPLAUDED",
+   "pgn": "games/classics/fischer-spassky-1972-g6.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1044366"
+  },
+  {
+   "id": "spassky-fischer-1972-g13",
+   "white": "SPASSKY",
+   "black": "FISCHER",
+   "event": "WORLD CHAMPIONSHIP 1972",
+   "place": "REYKJAVIK",
+   "year": 1972,
+   "nickname": "FISCHER'S FIVE PAWNS",
+   "pgn": "games/classics/spassky-fischer-1972-g13.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1128889"
+  },
+  {
+   "id": "karpov-kasparov-1985-g16",
+   "white": "KARPOV",
+   "black": "KASPAROV",
+   "event": "WORLD CHAMPIONSHIP 1985",
+   "place": "MOSCOW",
+   "year": 1985,
+   "nickname": "THE OCTOPUS KNIGHT",
+   "pgn": "games/classics/karpov-kasparov-1985-g16.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1067175"
+  },
+  {
+   "id": "karpov-kasparov-1985-g24",
+   "white": "KARPOV",
+   "black": "KASPAROV",
+   "event": "WORLD CHAMPIONSHIP 1985",
+   "place": "MOSCOW",
+   "year": 1985,
+   "nickname": "KASPAROV WINS THE TITLE",
+   "pgn": "games/classics/karpov-kasparov-1985-g24.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1067179"
+  },
+  {
+   "id": "kasparov-karpov-1987-g24",
+   "white": "KASPAROV",
+   "black": "KARPOV",
+   "event": "WORLD CHAMPIONSHIP 1987",
+   "place": "SEVILLE",
+   "year": 1987,
+   "nickname": "KASPAROV KEEPS HIS CROWN",
+   "pgn": "games/classics/kasparov-karpov-1987-g24.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1067242"
+  },
+  {
+   "id": "tal-lautier-1992",
+   "white": "TAL",
+   "black": "LAUTIER",
+   "event": "BARCELONA 1992",
+   "place": "BARCELONA",
+   "year": 1992,
+   "nickname": "TAL IN BARCELONA",
+   "pgn": "games/classics/tal-lautier-1992.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1089819"
+  },
+  {
+   "id": "shirov-polgar-1994",
+   "white": "SHIROV",
+   "black": "JPOLGAR",
+   "event": "BUENOS AIRES 1994",
+   "place": "BUENOS AIRES",
+   "year": 1994,
+   "nickname": "JUDIT POLGAR'S SICILIAN STORM",
+   "pgn": "games/classics/shirov-polgar-1994.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1111195"
+  },
+  {
+   "id": "topalov-shirov-1998",
+   "white": "TOPALOV",
+   "black": "SHIROV",
+   "event": "LINARES 1998",
+   "place": "LINARES",
+   "year": 1998,
+   "nickname": "SHIROV'S BH3!!",
+   "pgn": "games/classics/topalov-shirov-1998.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1143956"
+  },
+  {
+   "id": "kasparov-topalov-1999",
+   "white": "KASPAROV",
+   "black": "TOPALOV",
+   "event": "WIJK AAN ZEE 1999",
+   "place": "WIJK AAN ZEE",
+   "year": 1999,
+   "nickname": "KASPAROV'S IMMORTAL",
+   "pgn": "games/classics/kasparov-topalov-1999.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1011478"
+  },
+  {
+   "id": "kramnik-leko-2004-g14",
+   "white": "KRAMNIK",
+   "black": "LEKO",
+   "event": "WORLD CHAMPIONSHIP 2004",
+   "place": "BRISSAGO",
+   "year": 2004,
+   "nickname": "KRAMNIK'S MUST-WIN",
+   "pgn": "games/classics/kramnik-leko-2004-g14.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1311652"
+  },
+  {
+   "id": "aronian-anand-2013",
+   "white": "ARONIAN",
+   "black": "ANAND",
+   "event": "TATA STEEL 2013",
+   "place": "WIJK AAN ZEE",
+   "year": 2013,
+   "nickname": "ANAND'S TATA STEEL GEM",
+   "pgn": "games/classics/aronian-anand-2013.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1704763"
+  },
+  {
+   "id": "anand-carlsen-2013-g9",
+   "white": "ANAND",
+   "black": "CARLSEN",
+   "event": "WORLD CHAMPIONSHIP 2013",
+   "place": "CHENNAI",
+   "year": 2013,
+   "nickname": "CARLSEN NEARS THE CROWN",
+   "pgn": "games/classics/anand-carlsen-2013-g9.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1737896"
+  },
+  {
+   "id": "carlsen-karjakin-2016",
+   "white": "CARLSEN",
+   "black": "KARJAKIN",
+   "event": "WORLD CHAMPIONSHIP 2016",
+   "place": "NEW YORK",
+   "year": 2016,
+   "nickname": "THE QUEEN SACRIFICE FINISH",
+   "pgn": "games/classics/carlsen-karjakin-2016.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=1848607"
+  },
+  {
+   "id": "nepomniachtchi-ding-2023-g18",
+   "white": "NEPOMNIACHTCHI",
+   "black": "DING",
+   "event": "WORLD CHAMPIONSHIP 2023",
+   "place": "ASTANA",
+   "year": 2023,
+   "nickname": "DING BECOMES CHAMPION",
+   "pgn": "games/classics/nepomniachtchi-ding-2023-g18.pgn",
+   "source": "https://www.chessgames.com/perl/chessgame?gid=2488997"
+  }
+ ]
+}

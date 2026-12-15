@@ -1,0 +1,269 @@
+[
+ {
+  "key": "ANDERSSEN",
+  "wiki": "Adolf Anderssen",
+  "match_names": [
+   "anderssen"
+  ]
+ },
+ {
+  "key": "KIESERITZKY",
+  "wiki": "Lionel Kieseritzky",
+  "match_names": [
+   "kieseritzky"
+  ]
+ },
+ {
+  "key": "DUFRESNE",
+  "wiki": "Jean Dufresne",
+  "match_names": [
+   "dufresne"
+  ]
+ },
+ {
+  "key": "ZUKERTORT",
+  "wiki": "Johannes Zukertort",
+  "match_names": [
+   "zukertort"
+  ]
+ },
+ {
+  "key": "BLACKBURNE",
+  "wiki": "Joseph Henry Blackburne",
+  "match_names": [
+   "blackburne"
+  ]
+ },
+ {
+  "key": "EMLASKER",
+  "wiki": "Emanuel Lasker",
+  "match_names": [
+   "emanuel lasker"
+  ]
+ },
+ {
+  "key": "BAUER",
+  "wiki": "Johann Hermann Bauer",
+  "match_names": [
+   "johann hermann bauer"
+  ]
+ },
+ {
+  "key": "STEINITZ",
+  "wiki": "Wilhelm Steinitz",
+  "match_names": [
+   "steinitz"
+  ]
+ },
+ {
+  "key": "BARDELEBEN",
+  "wiki": "Curt von Bardeleben",
+  "match_names": [
+   "bardeleben"
+  ]
+ },
+ {
+  "key": "ROTLEWI",
+  "wiki": "Georg Rotlewi",
+  "match_names": [
+   "rotlewi"
+  ]
+ },
+ {
+  "key": "RUBINSTEIN",
+  "wiki": "Akiba Rubinstein",
+  "match_names": [
+   "rubinstein"
+  ]
+ },
+ {
+  "key": "LEVITSKY",
+  "wiki": "Stefan Levitsky",
+  "match_names": [
+   "levitsky"
+  ]
+ },
+ {
+  "key": "MARSHALL",
+  "wiki": "Frank Marshall (chess player)",
+  "match_names": [
+   "frank james marshall"
+  ]
+ },
+ {
+  "key": "EDLASKER",
+  "wiki": "Edward Lasker",
+  "match_names": [
+   "edward lasker"
+  ]
+ },
+ {
+  "key": "THOMAS",
+  "wiki": "Sir George Thomas, 7th Baronet",
+  "match_names": [
+   "george alan thomas"
+  ]
+ },
+ {
+  "key": "CAPABLANCA",
+  "wiki": "José Raúl Capablanca",
+  "match_names": [
+   "capablanca"
+  ]
+ },
+ {
+  "key": "RETI",
+  "wiki": "Richard Réti",
+  "match_names": [
+   "richard reti"
+  ]
+ },
+ {
+  "key": "ALEKHINE",
+  "wiki": "Alexander Alekhine",
+  "match_names": [
+   "alekhine"
+  ]
+ },
+ {
+  "key": "BOGOLJUBOV",
+  "wiki": "Efim Bogoljubov",
+  "match_names": [
+   "bogoljubov"
+  ]
+ },
+ {
+  "key": "EUWE",
+  "wiki": "Max Euwe",
+  "match_names": [
+   "max euwe"
+  ]
+ },
+ {
+  "key": "BOTVINNIK",
+  "wiki": "Mikhail Botvinnik",
+  "match_names": [
+   "botvinnik"
+  ]
+ },
+ {
+  "key": "DBYRNE",
+  "wiki": "Donald Byrne",
+  "match_names": [
+   "donald byrne"
+  ]
+ },
+ {
+  "key": "RBYRNE",
+  "wiki": "Robert Byrne (chess player)",
+  "match_names": [
+   "robert eugene byrne",
+   "robert byrne"
+  ]
+ },
+ {
+  "key": "FISCHER",
+  "wiki": "Bobby Fischer",
+  "match_names": [
+   "fischer"
+  ]
+ },
+ {
+  "key": "TAL",
+  "wiki": "Mikhail Tal",
+  "match_names": [
+   "mikhail tal"
+  ]
+ },
+ {
+  "key": "SMYSLOV",
+  "wiki": "Vasily Smyslov",
+  "match_names": [
+   "smyslov"
+  ]
+ },
+ {
+  "key": "SPASSKY",
+  "wiki": "Boris Spassky",
+  "match_names": [
+   "spassky"
+  ]
+ },
+ {
+  "key": "BRONSTEIN",
+  "wiki": "David Bronstein",
+  "match_names": [
+   "bronstein"
+  ]
+ },
+ {
+  "key": "PETROSIAN",
+  "wiki": "Tigran Petrosian",
+  "match_names": [
+   "tigran petrosian"
+  ]
+ },
+ {
+  "key": "KARPOV",
+  "wiki": "Anatoly Karpov",
+  "match_names": [
+   "karpov"
+  ]
+ },
+ {
+  "key": "KASPAROV",
+  "wiki": "Garry Kasparov",
+  "match_names": [
+   "kasparov"
+  ]
+ },
+ {
+  "key": "LAUTIER",
+  "wiki": "Joël Lautier",
+  "match_names": [
+   "lautier"
+  ]
+ },
+ {
+  "key": "SHIROV",
+  "wiki": "Alexei Shirov",
+  "match_names": [
+   "shirov"
+  ]
+ },
+ {
+  "key": "JPOLGAR",
+  "wiki": "Judit Polgár",
+  "match_names": [
+   "judit polgar"
+  ]
+ },
+ {
+  "key": "TOPALOV",
+  "wiki": "Veselin Topalov",
+  "match_names": [
+   "topalov"
+  ]
+ },
+ {
+  "key": "KRAMNIK",
+  "wiki": "Vladimir Kramnik",
+  "match_names": [
+   "kramnik"
+  ]
+ },
+ {
+  "key": "LEKO",
+  "wiki": "Péter Lékó",
+  "match_names": [
+   "leko"
+  ]
+ },
+ {
+  "key": "ANAND",
+  "wiki": "Viswanathan Anand",
+  "match_names": [
+   "viswanathan anand"
+  ]
+ }
+]

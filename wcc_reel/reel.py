@@ -708,11 +708,14 @@ def player_card(frame, y, who, sec, active, low_pulse, extra_tag=None):
     paste(frame, a_img, BX - 4, y, anchor="l")
     nx = BX + 136
     paste(frame, text_img(pl["name"], "anton", 54, WHITE), nx - 6, y - 22, anchor="l")
-    fl = flag(code, 42)
-    paste(frame, fl, nx, y + 30, anchor="l")
+    ix = nx
+    if code:
+        paste(frame, flag(code, 42), nx, y + 30, anchor="l")
+        ix = nx + 48
     info = " · ".join(x for x in (code, elo, role) if x)
-    paste(frame, text_img(info, "m800", 24, GREY), nx + 48, y + 31, anchor="l")
-    paste(frame, clock_box(sec, active, low_pulse), BX + BPX, y, anchor="r")
+    paste(frame, text_img(info, "m800", 24, GREY), ix, y + 31, anchor="l")
+    if not M.CLASSIC:  # a famous old game has no clock times
+        paste(frame, clock_box(sec, active, low_pulse), BX + BPX, y, anchor="r")
     if extra_tag is not None:
         img, a = extra_tag
         paste(frame, img, BX + BPX - 107, y - 62 if who == TOP_KEY else y + 62, alpha=a)
@@ -735,6 +738,8 @@ def spent_on(p):
 
 def human_dur(p):
     """1.05 s for an instant move up to ~2.1 s for a long think (log scale)."""
+    if M.CLASSIC:  # no clock times: an even pace, faster for long games (the longest reel stays under 3 minutes)
+        return clamp(112.0 / max(NPLY, 1), 0.72, 1.45)
     return clamp(1.45 + 0.50 * math.log10(max(spent_on(p), 5) / 5), 1.45, 2.7)
 
 
@@ -871,6 +876,8 @@ def ken_burns(big, z):
 # ---------------------------------------------------------------- segment renderers
 def score_line(score):
     a, b = M.SCORE_ORDER
+    if M.CLASSIC:  # the result, e.g. "BYRNE 0–1 FISCHER"
+        return f"{M.PLAYERS[WHITE_KEY]['name']}  {RESULT_DASH}  {M.PLAYERS[BLACK_KEY]['name']}"
     if M.MODE == "event":
         return f"{M.PLAYERS[a]['name']} {M.fmt_pts(score[a])}  ·  {M.PLAYERS[b]['name']} {M.fmt_pts(score[b])}"
     return f"{M.PLAYERS[a]['name']}  {M.fmt_pts(score[a])} – {M.fmt_pts(score[b])}  {M.PLAYERS[b]['name']}"
@@ -878,6 +885,8 @@ def score_line(score):
 
 def score_pill(final=False, flash=0.0):
     s = score_line(SCORE_AFTER if final else SCORE_BEFORE)
+    if M.CLASSIC and not final:  # where it was played, until the last move
+        s = f"{M.EV.get('short', '')}"
     return pill(s, "m900", 30, WHITE if not final else (16, 16, 18),
                 (14, 15, 20, 255) if not final else GOLD + (255,), padx=30, pady=14, outline=GOLD)
 
@@ -1092,7 +1101,7 @@ def render_score(t):
     half = any(abs(v - int(v)) > 0.25 for v in list(SCORE_BEFORE.values()) + list(SCORE_AFTER.values()))
     fs = 270 if half else 330
     dash = text_img("–", "anton", 250, GREY)
-    if M.MODE != "event":
+    if M.MODE != "event" or M.CLASSIC:
         paste(fr, dash, W / 2, 1100, alpha=a)
     else:
         for x in (W / 2 - 250, W / 2 + 250):

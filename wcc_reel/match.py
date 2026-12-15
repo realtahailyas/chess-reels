@@ -53,6 +53,7 @@ PHOTO_CREDIT = "Photos: Frans Peeters (CC BY-SA 2.0), MiroJP (CC BY-SA 4.0) via 
 PAIR = ("G", "S")             # the two players of the reel being made
 HASHTAGS = "#Chess #Gukesh #Sindarov #WorldChessChampionship #ChessReels"
 EV = {}                       # event mode: the event file
+CLASSIC = False               # event mode with "classic": true: a famous old game (make.py --classic)
 
 
 def _slug(name):
@@ -168,9 +169,10 @@ def match_state(game_no, after, table=None):
 def _load_event(path):
     """Event mode: overwrite the match facts above with the event file."""
     global MODE, EV, TOUR_ID, EVENT, GAMES, BASE_CLOCK, INCREMENT, INCREMENT_FROM_MOVE, LONG_THINK
-    global CONTROL_MOVE, TT_LOW, LABEL_PREFIX, PLAYERS, SCORE_ORDER, PHOTO_CREDIT, HASHTAGS, PAIR, WIN_SCORE
+    global CONTROL_MOVE, TT_LOW, LABEL_PREFIX, PLAYERS, SCORE_ORDER, PHOTO_CREDIT, HASHTAGS, PAIR, WIN_SCORE, CLASSIC
     EV = json.load(open(path))
     MODE = "event"
+    CLASSIC = bool(EV.get("classic"))
     TOUR_ID = EV.get("tour_id", "")
     EVENT = EV["event"].upper()
     GAMES = int(EV["rounds"])
